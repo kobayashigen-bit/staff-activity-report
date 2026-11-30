@@ -222,7 +222,7 @@ h1{font-size:25px}
 .evidenceCheck+.metric,.evidenceCheck+.visualProgress .progressHeading{color:#b42318}
 .pilotProgress{font-size:18px;line-height:1.7;margin:20px 0 0}.pilotProgress b{font-size:26px}.pilotRed .pilotProgress{color:#b42318}
 @media print{.pilotProgress{font-size:8pt;margin-top:2mm}.pilotProgress b{font-size:11pt}}
-.pilotProgress p{margin:0 0 10px}.pilotProgress .progressHeading{font-size:18px}.pilotProgress .progressHeading b{font-size:26px}.pilotProgress .progressTrack{margin-top:8px}@media print{.pilotProgress .progressHeading{font-size:8pt}.pilotProgress .progressHeading b{font-size:11pt}}
+.progressHeading{flex-wrap:wrap}.pilotProgress .progressTarget{font-size:16px;text-align:left}.pilotProgress .progressHeading{font-size:15px;flex-wrap:nowrap;white-space:nowrap;gap:3px}.pilotProgress .progressHeading b{font-size:24px}.pilotProgress .progressTrack{margin-top:8px}@media print{.pilotProgress .progressHeading{font-size:8pt}.pilotProgress .progressHeading b{font-size:11pt}}
 </style></head><body>
 <header><h1 id="title">スタッフ別活動レポート</h1></header>
 <main><section class="filters" aria-label="表示条件">
@@ -307,10 +307,10 @@ function staffDiagnosis(s){
   const contactTotal=num(value('visits'))?value('visits')+(num(s.calls)?s.calls:0):null;
   // Progress issues precede conversion issues; show a shared diagnosis only once.
   const checks=[
-   [lowProgress('visits')&&num(s.units)&&s.units<10,'visits','訪問件数の達成率',ratio('visits')],
-   [lowProgress('approaches'),'approaches','アプローチ数の達成率',ratio('approaches')],
-   [lowProgress('presentations'),'presentations','プレゼン数の達成率',ratio('presentations')],
-   [lowProgress('closings'),'closings','クロージング数の達成率',ratio('closings')],
+   [lowProgress('visits')&&num(s.units)&&s.units<10,'visits','訪問件数の同稼働日の優績者比',ratio('visits')],
+   [lowProgress('approaches'),'approaches','アプローチ数の同稼働日の優績者比',ratio('approaches')],
+   [lowProgress('presentations'),'presentations','プレゼン数の同稼働日の優績者比',ratio('presentations')],
+   [lowProgress('closings'),'closings','クロージング数の同稼働日の優績者比',ratio('closings')],
    [lowRate(a,contactTotal,.05),'approaches','アプローチ率',a/contactTotal],
    [lowRate(p,a,.20),'presentations','プレゼン率',p/a],
    [lowRate(c,p,.50),'closings','クロージング率',c/p],
@@ -412,10 +412,8 @@ function pilotFunnel(s,targets){
  const cards=vals.map((value,i)=>{
   const key=keys[i],metric=s.metrics[key],standard=metric&&s.days>0?metric.goal/20*s.days:null;
   const progress=n(value)&&standard>0?value/standard*100:null;
-  const gap=n(value)&&n(standard)?Math.round(value)-Math.round(standard):null;
-  const comparison=gap==null?'比較に必要な実績がありません':labels[i]+'は優績者と比較すると'+(gap===0?'同じ件数':fmt(Math.abs(gap))+'件'+(gap>0?'多い':'少ない'));
   const barValue=progress==null?0:Math.max(0,Math.min(100,progress));
-  const progressHtml=i>=1&&i<=3?'<div class="pilotProgress"><p>'+comparison+'</p><div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>達成率</span><b>'+fmt(progress)+'％</b></div><div class="progressTrack" role="img" aria-label="達成率 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div></div></div>':'';
+  const progressHtml=i>=1&&i<=3?'<div class="pilotProgress"><div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>同稼働日の優績者比</span><b>'+fmt(progress)+'％</b></div><div class="progressTrack" role="img" aria-label="同稼働日の優績者比 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div><div class="progressTarget">同稼働日の優績者：'+fmt(standard)+'件</div></div></div>':'';
   return '<div class="pilotCard'+(countCheck(key)?' pilotRed':'')+'">'+(countCheck(key)?'<div class="pilotCheckRibbon">ここを要チェック</div>':'')+'<div class="pilotLabel">'+labels[i]+'</div><div class="pilotValue">'+fmt(value)+' <span>件</span>'+(i===4?'<span class="pilotUnitsInline">（'+fmt(s.units)+'口）</span>':'')+'</div>'+progressHtml+(i===0?'<hr><div class="pilotLabel">声掛け数</div><div class="pilotValue">'+fmt(s.calls)+' <span>件</span></div>':'')+'</div>';
  }).join('');
  const arrows=ratios.map((r,i)=>{
@@ -423,7 +421,7 @@ function pilotFunnel(s,targets){
   const path='M '+(a-14)+' 0 C '+(a-14)+' 190 '+(b+14)+' 190 '+(b+14)+' 32 L '+(b+34)+' 32 L '+b+' 0 L '+(b-34)+' 32 L '+(b-14)+' 32 C '+(b-14)+' 148 '+(a+14)+' 148 '+(a+14)+' 0 Z';
   return '<g'+(rateCheck(keys[i+1])?' class="pilotArrowIssue"':'')+'><path d="'+path+'" fill="'+(rateCheck(keys[i+1])?'#eaa7a2':'#2467db')+'"/><text class="rateName" x="'+mid+'" y="'+(rateCheck(keys[i+1])?63:50)+'" text-anchor="middle" font-size="'+(i===2?25:28)+'" font-weight="bold" fill="'+color+'">'+label+'</text><text class="rateValue" x="'+mid+'" y="'+(rateCheck(keys[i+1])?104:94)+'" text-anchor="middle" font-size="44" font-weight="bold" fill="'+color+'">'+fmt(n(r)?r*100:null)+'％</text>'+(rateCheck(keys[i+1])?'<rect x="'+(mid-101)+'" y="4" width="202" height="33" rx="6" fill="#b42318"/><text class="rateCheckLabel" x="'+mid+'" y="27" text-anchor="middle" font-size="19" font-weight="700" fill="white">ここを要チェック</text>':'')+'</g>';
  }).join('');
- return '<section class="pilotFunnel" aria-label="営業活動の実績と移行率"><div class="transitionHeading">活動実績（実績は累計）</div><div class="pilotScroll"><div class="pilotInner"><div class="pilotCards">'+cards+'</div><svg viewBox="0 0 1500 160" role="img" aria-label="アプローチ率・プレゼン率・クロージング率・契約率">'+arrows+'</svg></div></div></section>';
+ return '<section class="pilotFunnel" aria-label="営業活動の実績と移行率"><div class="transitionHeading">今月の活動実績（実績は累計）</div><div class="pilotScroll"><div class="pilotInner"><div class="pilotCards">'+cards+'</div><svg viewBox="0 0 1500 160" role="img" aria-label="アプローチ率・プレゼン率・クロージング率・契約率">'+arrows+'</svg></div></div></section>';
 }
 
 function renderStaff(s,root){
@@ -460,7 +458,7 @@ function renderStaff(s,root){
   let body=key==='visits'?'<div class="subMetricLabel">訪問件数</div>':'';
   body+=((targetsAt(key,'count')||targetsAt(key,'progress'))?checkBadge:'')+valueHtml(m.value,'件');
   const barValue=progress==null?0:Math.max(0,Math.min(100,progress));
-  body+='<div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>達成率</span><b>'+fmt(progress)+'％</b></div><div class="progressTarget">目安：'+fmt(standard)+'件</div><div class="progressTrack" role="img" aria-label="達成率 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div></div>';
+  body+='<div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>同稼働日の優績者比</span><b>'+fmt(progress)+'％</b></div><div class="progressTrack" role="img" aria-label="同稼働日の優績者比 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div><div class="progressTarget">同稼働日の優績者：'+fmt(standard)+'件</div></div>';
   if(key==='visits'&&s.calls!==0)body+='<div class="subMetricLabel">声掛け数</div>'+valueHtml(s.calls,'件');
   if(key!=='visits')body+=breakdown(key);
   html+=box(key,key==='visits'?(s.calls===0?'訪問件数':'訪問件数・声掛け数'):names[key],body);
