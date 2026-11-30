@@ -296,17 +296,17 @@ function staffSituations(s,report){
   const contactTotal=num(value('visits'))?value('visits')+(num(s.calls)?s.calls:0):null;
   // Progress issues precede conversion issues; show a shared diagnosis only once.
   const checks=[
-   [lowProgress('visits')&&num(s.units)&&s.units<10,'visits'],
-   [lowProgress('approaches'),'approaches'],
-   [lowProgress('presentations'),'presentations'],
-   [lowProgress('closings'),'closings'],
-   [lowRate(a,contactTotal,.05),'approaches'],
-   [lowRate(p,a,.20),'presentations'],
-   [lowRate(c,p,.50),'closings'],
-   [lowRate(s.contracts,c,.20),'contracts']
+   [lowProgress('visits')&&num(s.units)&&s.units<10,'visits','訪問件数の進捗率',ratio('visits')],
+   [lowProgress('approaches'),'approaches','アプローチ数の進捗率',ratio('approaches')],
+   [lowProgress('presentations'),'presentations','プレゼン数の進捗率',ratio('presentations')],
+   [lowProgress('closings'),'closings','クロージング数の進捗率',ratio('closings')],
+   [lowRate(a,contactTotal,.05),'approaches','アプローチ率',a/contactTotal],
+   [lowRate(p,a,.20),'presentations','プレゼン率',p/a],
+   [lowRate(c,p,.50),'closings','クロージング率',c/p],
+   [lowRate(s.contracts,c,.20),'contracts','契約率',s.contracts/c]
   ];
-  const first=checks.find(([matches])=>matches),result=first?[texts[first[1]]]:[];
-  if(num(combined)&&num(c)&&combined>c)result.push('見込みランクを読み違えている可能性がある');
+  const first=checks.find(([matches])=>matches),result=first?[first[2]+'が'+Math.round(first[3]*100)+'％であり、'+texts[first[1]]]:[];
+  if(num(combined)&&num(c)&&combined>c)result.push('見込み・アポ数が'+Math.round(combined)+'件、クロージング数が'+Math.round(c)+'件であり、見込みランクを読み違えている可能性がある');
   return [...new Set(result)];
  }
  const conditions=[
@@ -418,7 +418,7 @@ function renderStaff(s,root){
   ['クロージングのタイミング、文言、言い方に修正余地がある可能性がある',['closings','contracts']],
   ['テストクロージング不足により契約見込が薄いお客様にクロージングを掛けている可能性がある',['contracts']],['見込みランクを読み違えている可能性がある',['combined']]
  ];
- related.forEach(([text,keys])=>{if(situations.includes(text))keys.forEach(k=>mentioned.add(k));});
+ related.forEach(([text,keys])=>{if(situations.some(comment=>comment.endsWith(text)))keys.forEach(k=>mentioned.add(k));});
  const badgeFor=key=>{
   const m=s.metrics[key],goal=m&&(key==='dailyHours'?m.goal:m.goal/20*s.days);
   return mentioned.has(key)&&m&&m.value!=null&&goal>0&&m.value/goal<=.7+1e-10;
