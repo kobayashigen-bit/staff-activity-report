@@ -500,7 +500,8 @@ function fitKandaTrendText(scope){
    const text=g.querySelector('text'),rect=g.querySelector('rect'),available=Math.max(.1,Number(g.dataset.width)-2);
    let lo=.1,hi=36;
    for(let i=0;i<16;i++){const mid=(lo+hi)/2;text.style.setProperty('font-size',mid+'px','important');if(text.getComputedTextLength()<=available)lo=mid;else hi=mid;}
-   text.style.setProperty('font-size',lo+'px','important');const width=Math.min(available+2,text.getComputedTextLength()+2),height=Math.min(44,lo*1.22),cy=Number(text.getAttribute('y'));
+   const scale=text.getScreenCTM()?.a||1,shrink=4/Math.abs(scale),font=Math.max(.1,lo-shrink);
+   text.style.setProperty('font-size',font+'px','important');const width=Math.max(.1,Math.min(available+2-shrink,text.getComputedTextLength()+2)),height=Math.max(.1,Math.min(44-shrink,font*1.22)),cy=Number(text.getAttribute('y'));
    rect.setAttribute('width',width);rect.setAttribute('x',Number(text.getAttribute('x'))-width/2);rect.setAttribute('height',height);rect.setAttribute('y',cy-height/2);
   });
   root.querySelectorAll('.progressTarget').forEach(el=>{
