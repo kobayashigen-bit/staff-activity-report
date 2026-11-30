@@ -44,7 +44,7 @@ function applyDesign(scope=document){
    card.hidden=place==='hidden';
    if(design['label_'+key]&&!['dailyHours','visits','contracts','units'].includes(key))card.querySelector('h3').textContent=design['label_'+key];
    const heading=card.querySelector('h3');
-   if(key==='dailyHours')heading.innerHTML='募集活動時間（1活動日あたり）<span class="activityExclusion">※会議、移動時間などは除く</span>';
+   if(key==='dailyHours')heading.innerHTML=staff.querySelector('.pilotFunnel')?'<span class="pilotHoursTitle" style="display:flex;align-items:baseline;white-space:nowrap"><span>募集活動時間</span><span class="pilotHoursSuffix">（1活動日あたり）</span></span><span class="activityExclusion">※会議、移動時間などは除く</span>':'募集活動時間（1活動日あたり）<span class="activityExclusion">※会議、移動時間などは除く</span>';
    else if(!heading.textContent.includes('月累計'))heading.textContent+='（月累計）';
    (place==='details'?inner:container).append(card);
   });
@@ -60,6 +60,7 @@ function applyDesign(scope=document){
   staff.querySelector('[data-field="assessment"]').hidden=design.showAssessment===false||!staff.querySelector('.assessmentGap');
  });
  enlargePilotCardText(scope);
+ if(scope===document)requestAnimationFrame(fitPilotHoursTitle);
  if(scope===document)requestAnimationFrame(syncClosedCardHeights);
  scope.querySelectorAll('.reportReminder').forEach(x=>x.textContent=design.reminder??'出勤日数分の日報が入力されているかご確認ください');
  scope.querySelectorAll('.attentionLabel,.assessmentBadge').forEach(x=>x.textContent=design.badge||'要確認');
@@ -96,7 +97,7 @@ function enlargePilotCardText(scope=document){
  const staff=[...scope.querySelectorAll('.staffReport')].filter(x=>x.querySelector('.pilotFunnel'));
  staff.forEach(root=>{
   const assessment=root.querySelector('[data-field="assessment"]');if(assessment)assessment.hidden=false;
-  const elements=[...root.querySelectorAll('.card,.card *')];
+  const elements=[...root.querySelectorAll('.card,.card *')].filter(el=>!el.matches('.pilotHoursTitle,.pilotHoursTitle *'));
   elements.forEach(el=>{
    const old=pilotFontOriginals.get(el);
    if(old){if(old.value)el.style.setProperty('font-size',old.value,old.priority);else el.style.removeProperty('font-size');}
@@ -106,4 +107,25 @@ function enlargePilotCardText(scope=document){
   elements.forEach((el,i)=>{if(Number.isFinite(sizes[i])){const extra=el.matches('.channelRows,.channelRows *')?4:el.matches('h3,.metric,.metric *,summary')?20/3:0;el.style.setProperty('font-size',(sizes[i]+4+extra)+'px','important');}});
  });
 }
-window.addEventListener('resize',()=>enlargePilotCardText());
+function fitPilotHoursTitle(){
+ document.querySelectorAll('.staffReport[open] .pilotHoursTitle').forEach(line=>{
+  const suffix=line.querySelector('.pilotHoursSuffix'),base=line.firstElementChild;
+  const available=line.getBoundingClientRect().width-base.getBoundingClientRect().width-1;
+  if(available<=0)return;
+  suffix.style.flex='0 0 auto';
+  let lo=0,hi=parseFloat(getComputedStyle(line).fontSize);
+  suffix.style.setProperty('font-size',hi+'px','important');
+  if(suffix.getBoundingClientRect().width<=available)return;
+  for(let i=0;i<16;i++){
+   const mid=(lo+hi)/2;
+   suffix.style.setProperty('font-size',mid+'px','important');
+   if(suffix.getBoundingClientRect().width<=available)lo=mid;else hi=mid;
+  }
+  suffix.style.setProperty('font-size',lo+'px','important');
+ });
+}
+window.addEventListener('resize',()=>{enlargePilotCardText();fitPilotHoursTitle();});
+document.addEventListener('toggle',event=>{
+ if(event.target.matches('.staffReport'))requestAnimationFrame(()=>{fitPilotHoursTitle();syncClosedCardHeights();});
+},true);
+if(document.fonts)document.fonts.ready.then(fitPilotHoursTitle);
