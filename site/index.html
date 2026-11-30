@@ -223,6 +223,13 @@ h1{font-size:25px}
 .pilotProgress{font-size:18px;line-height:1.7;margin:20px 0 0}.pilotProgress b{font-size:26px}.pilotRed .pilotProgress{color:#b42318}
 @media print{.pilotProgress{font-size:8pt;margin-top:2mm}.pilotProgress b{font-size:11pt}}
 .progressHeading{flex-wrap:wrap}.pilotProgress .progressTarget{font-size:16px;text-align:left}.pilotProgress .progressHeading{font-size:15px;flex-wrap:nowrap;white-space:nowrap;gap:3px}.pilotProgress .progressHeading b{font-size:24px}.pilotProgress .progressTrack{margin-top:8px}@media print{.pilotProgress .progressHeading{font-size:8pt}.pilotProgress .progressHeading b{font-size:11pt}}
+
+.staffReport.kandaTrends .cards{grid-template-columns:minmax(0,1fr)!important}
+.staffReport.kandaTrends .cards>.card{display:block!important;width:100%!important;height:auto!important;min-height:0!important;overflow:visible!important}
+.staffReport.kandaTrends .card[data-metric="combined"]>.channelDetails{border-left:0;margin-top:12px!important;padding:8px 0!important;border-top:1px solid var(--line)}
+.twoMonthTrend{margin-top:20px;border-top:1px solid var(--line);padding-top:14px;break-inside:avoid}.twoMonthTrend h4{font-size:20px;margin:0}.trendPeriod{font-size:13px;color:var(--muted);margin:4px 0}
+.twoMonthTrend>svg{width:100%;height:auto;display:block;fill:var(--ink);font-family:Meiryo,sans-serif}.trendLegend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px}.trendLegend span{display:flex;gap:6px;align-items:center}.trendLegend svg{width:24px;height:20px}.trendBreakdown summary{font-size:16px}.trendBreakdown table{font-size:14px}
+@media print{.staffReport.kandaTrends .cards>.card{width:100%!important}.twoMonthTrend{print-color-adjust:exact;-webkit-print-color-adjust:exact}.trendBreakdown>table{display:table!important}.trendBreakdown summary{display:none}.twoMonthTrend h4{font-size:12pt}}
 </style></head><body>
 <header><h1 id="title">スタッフ別活動レポート</h1></header>
 <main><section class="filters" aria-label="表示条件">
@@ -424,6 +431,42 @@ function pilotFunnel(s,targets){
  return '<section class="pilotFunnel" aria-label="営業活動の実績と移行率"><div class="transitionHeading">今月の活動実績（実績は累計）</div><div class="pilotScroll"><div class="pilotInner"><div class="pilotCards">'+cards+'</div><svg viewBox="0 0 1500 160" role="img" aria-label="アプローチ率・プレゼン率・クロージング率・契約率">'+arrows+'</svg></div></div></section>';
 }
 
+let priorTrendReport=null;
+const isKandaTrend=s=>areaKey==='iwate'&&s.branch.replace(/支店$/,'')==='釜石'&&s.name.replace(/\s/g,'')==='神田';
+function previousTrendMonth(month){const [y,m]=month.split('-').map(Number);return (m===1?y-1:y)+'-'+String(m===1?12:m-1).padStart(2,'0');}
+function addKandaTrends(s,root){
+ if(!isKandaTrend(s))return;
+ root.classList.add('kandaTrends');
+ const previous=priorTrendReport?.month===previousTrendMonth(data.month)?priorTrendReport.staff.find(isKandaTrend):null;
+ const channels=[['ブロック',[0]],['自社イベント',[2]],['店頭イベント',[1]],['施行後訪問',[3]],['その他',[4,5]]];
+ const colors=['#3976db','#28a58a','#dfab44','#8971c9','#93a1b7'];
+ const patterns=['<path d="M-2 2L2-2M0 8L8 0M6 10L10 6" stroke="white" stroke-width="1.4"/>','<circle cx="3" cy="3" r="1.5" fill="white"/>','<path d="M0 3H8" stroke="#654600"/>','<path d="M0 0H8M0 0V8" stroke="white" stroke-width="1.4"/>',''];
+ root.querySelectorAll('.cards>.card').forEach(card=>{
+ const key=card.dataset.metric,time=key==='dailyHours',plain=key==='reporting',unit=time?'時間':plain?'日':key==='units'?'口':'件';
+ const get=member=>{
+ if(!member)return null;
+ if(plain)return typeof member.reportedDays==='number'?[member.reportedDays]:null;
+ const field=time?'minutes':key;
+ const vals=channels.map(([,indices])=>indices.reduce((sum,i)=>{const c=member.channels?.[i];const v=key==='combined'?(c?.prospects+c?.appointments):c?.[field];return typeof v==='number'&&Number.isFinite(v)?sum+v:NaN;},0)/(time?60:1));
+ return vals.every(Number.isFinite)?vals:null;
+ };
+ const rows=[get(previous),get(s)],sum=a=>a.reduce((a,b)=>a+b,0),max=Math.max(1,...rows.filter(Boolean).map(sum))*1.15;
+ const uid='trend-'+key+'-',format=v=>fmt(v,time?1:0);
+ const defs=colors.map((c,i)=>'<pattern id="'+uid+i+'" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="'+c+'"/>'+patterns[i]+'</pattern>').join('');
+ const rowSvg=rows.map((vals,j)=>{
+ const y=30+j*78,month=Number((j?data.month:previousTrendMonth(data.month)).slice(5));
+ let x=64;
+ let marks='<text x="8" y="'+(y+29)+'" font-size="18">'+month+'月</text>';
+ if(!vals)return marks+'<text x="70" y="'+(y+29)+'" font-size="16">実績を取得できませんでした</text>';
+ vals.forEach((v,i)=>{const w=v/max*720;if(v>0){marks+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="48" fill="'+(plain?colors[0]:'url(#'+uid+i+')')+'"><title>'+esc(plain?'報告日数':channels[i][0])+' '+format(v)+unit+'</title></rect>';if(w>=24){const label=format(v),cx=x+w/2;marks+='<rect x="'+(cx-Math.min(w-2,label.length*9+8)/2)+'" y="'+(y+7)+'" width="'+Math.min(w-2,label.length*9+8)+'" height="34" rx="2" fill="white"/><text x="'+cx+'" y="'+(y+21)+'" text-anchor="middle" font-size="14" font-weight="700">'+label+'</text><text x="'+cx+'" y="'+(y+36)+'" text-anchor="middle" font-size="12">'+unit+'</text>';}}x+=w;});
+ return marks+'<text x="'+(x+9)+'" y="'+(y+29)+'" font-size="18">'+format(sum(vals))+unit+'</text>';
+ }).join('');
+ const block=document.createElement('section');block.className='twoMonthTrend';
+ block.innerHTML='<h4>直近2か月の推移'+(time?'（累計時間）':'')+'</h4><p class="trendPeriod">'+esc(previousTrendMonth(data.month))+' 月全体 ／ '+esc(data.month)+' '+esc(data.reportUntil)+'まで</p><svg viewBox="0 0 900 205" role="img" aria-label="'+esc(card.querySelector('h3').textContent)+'の2か月推移"><defs>'+defs+'</defs>'+rowSvg+'<path d="M64 174H784" stroke="#b9c5d5" fill="none"/><text x="64" y="196" font-size="14">0</text><text x="424" y="196" text-anchor="middle" font-size="14">'+format(max/2)+'</text><text x="784" y="196" text-anchor="end" font-size="14">'+format(max)+' '+unit+'</text></svg>'+(plain?'':'<div class="trendLegend">'+channels.map(([label],i)=>'<span><svg viewBox="0 0 24 20" aria-hidden="true"><rect width="24" height="20" fill="url(#'+uid+i+')"/></svg>'+label+'</span>').join('')+'</div><details class="trendBreakdown"><summary>2か月のチャネル別実績</summary><table><thead><tr><th>チャネル</th><th>'+esc(previousTrendMonth(data.month))+'</th><th>'+esc(data.month)+'</th></tr></thead><tbody>'+channels.map(([label],i)=>'<tr><td>'+label+'</td>'+rows.map(v=>'<td>'+(v?format(v[i])+unit:'取得不可')+'</td>').join('')+'</tr>').join('')+'</tbody></table></details>');
+ card.append(block);
+ });
+}
+
 function renderStaff(s,root){
  const $=field=>root.querySelector('[data-field="'+field+'"]');
  $('affiliation').textContent='';$('affiliation').hidden=true;
@@ -476,6 +519,7 @@ function renderStaff(s,root){
  $('cards').appendChild($('cards').querySelector('[data-metric="combined"]'));
  $('cards').querySelector('[data-metric="visits"]').classList.toggle('noCalls',s.calls===0);
  root.querySelector('summary.identity').insertAdjacentHTML('afterend',pilotFunnel(s,targets));
+ addKandaTrends(s,root);
 
 }
 
@@ -493,6 +537,10 @@ async function refresh(){
   const response=await fetch(url.href,{cache:'no-store',signal:AbortSignal.timeout(90000)});
   if(!response.ok)throw Error('実績を取得できませんでした。');
   const result=await response.json();if(!Array.isArray(result.staff))throw Error('実績データの形式を確認してください。');
+  priorTrendReport=null;
+  if(areaKey==='iwate'&&result.staff.some(isKandaTrend)){
+   try{const prevUrl=new URL(url.href);prevUrl.searchParams.set('month',previousTrendMonth(result.month));const prevResponse=await fetch(prevUrl.href,{cache:'no-store',signal:AbortSignal.timeout(90000)});if(!prevResponse.ok)throw Error('Previous month unavailable');const prior=await prevResponse.json();if(prior.month===previousTrendMonth(result.month)&&Array.isArray(prior.staff))priorTrendReport=prior;}catch(e){console.warn('Previous month trend unavailable',e);}
+  }
   loaded(result);applyDesign();
  }catch(e){failure(new Error('実績を読み込めませんでした。時間をおいて再読み込みしてください。'));console.error(e);}
 }
