@@ -145,7 +145,7 @@ function matchPilotTypography(){
   const ref=root.querySelector('.card[data-metric="approaches"]');
   const svg=funnel.querySelector('svg'),scale=svg.getBoundingClientRect().width/1500;
   if(ref&&scale>0)svg.querySelectorAll('text').forEach((text,i)=>{
-   const source=ref.querySelector(i%2?'.progress strong':'.progress');
+   const source=ref.querySelector(i%2?'.progressHeading b':'.progressHeading>span');
    if(source)text.style.fontSize=(parseFloat(getComputedStyle(source).fontSize)/scale)+'px';
   });
  });
