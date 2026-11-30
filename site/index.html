@@ -207,7 +207,7 @@ h1{font-size:25px}
 .pilotPair{font-size:28px;font-weight:700;margin-top:35px}
 .pilotCard:first-child .pilotValue{font-size:45px;margin:8px 0}
 .pilotCard hr{border:0;border-top:1px solid #dfe7f1;margin:18px 0}
-.pilotRed .pilotLabel,.pilotRed .pilotValue,.pilotRed .pilotPair{color:#b42318}
+.pilotRed .pilotLabel,.pilotRed .pilotValue,.pilotRed .pilotPair{color:#b42318}.pilotCard.pilotRed{border:2px solid #b42318}.pilotRed .pilotValue{outline:2px solid #b42318;outline-offset:4px;border-radius:4px}
 .pilotInner svg{display:block;width:100%;height:auto;font-family:Meiryo,"Yu Gothic",sans-serif}
 @media(max-width:700px){.pilotFunnel{padding:18px 12px}}
 @media print{.pilotFunnel{break-inside:avoid;padding:2mm}.pilotScroll{overflow:visible}.pilotInner{min-width:0}.pilotCard{padding:2mm;min-height:42mm}.pilotLabel{font-size:10pt}.pilotValue,.pilotCard:first-child .pilotValue{font-size:18pt}.pilotValue span{font-size:9pt}.pilotPair{font-size:10pt;margin-top:3mm}.pilotCards{gap:1mm}}
@@ -226,7 +226,7 @@ h1{font-size:25px}
 
 </details></template>
 </main>
-<script src="design.js?v=matched-funnel-20261130"></script><script>
+<script src="design.js?v=compact-arrows-contract-title"></script><script>
 let data=null;let design={}, connection={};
 let loading=false;
 const areaKey=new URLSearchParams(location.search).get('area')||'iwate';
@@ -396,10 +396,10 @@ function pilotFunnel(s,mentioned){
  const cards=vals.map((value,i)=>'<div class="pilotCard'+(mentioned.has(keys[i])?' pilotRed':'')+'"><div class="pilotLabel">'+labels[i]+'</div><div class="pilotValue">'+fmt(value)+' <span>件</span>'+(i===4?'<span class="pilotUnitsInline">（'+fmt(s.units)+'口）</span>':'')+'</div>'+(i===0?'<hr><div class="pilotLabel">声掛け数</div><div class="pilotValue">'+fmt(s.calls)+' <span>件</span></div>':'')+'</div>').join('');
  const arrows=ratios.map((r,i)=>{
   const a=i*302+171,b=(i+1)*302+101,mid=(a+b)/2,label=['アプローチ率','プレゼン率','クロージング率','契約率'][i],color=mentioned.has(keys[i+1])?'#b42318':'#2467db';
-  const path='M '+(a-14)+' 0 C '+(a-14)+' 230 '+(b+14)+' 230 '+(b+14)+' 32 L '+(b+34)+' 32 L '+b+' 0 L '+(b-34)+' 32 L '+(b-14)+' 32 C '+(b-14)+' 180 '+(a+14)+' 180 '+(a+14)+' 0 Z';
-  return '<path d="'+path+'" fill="#2467db"/><text x="'+mid+'" y="62" text-anchor="middle" font-size="'+(i===2?25:28)+'" font-weight="bold" fill="'+color+'">'+label+'</text><text x="'+mid+'" y="113" text-anchor="middle" font-size="44" font-weight="bold" fill="'+color+'">'+fmt(n(r)?r*100:null)+'％</text>';
+  const path='M '+(a-14)+' 0 C '+(a-14)+' 190 '+(b+14)+' 190 '+(b+14)+' 32 L '+(b+34)+' 32 L '+b+' 0 L '+(b-34)+' 32 L '+(b-14)+' 32 C '+(b-14)+' 148 '+(a+14)+' 148 '+(a+14)+' 0 Z';
+  return '<g'+(mentioned.has(keys[i+1])?' class="pilotArrowIssue"':'')+'><path d="'+path+'" fill="#2467db"'+(mentioned.has(keys[i+1])?' stroke="#b42318" stroke-width="3"':'')+'/>'+(mentioned.has(keys[i+1])?'<rect x="'+(mid-86)+'" y="25" width="172" height="78" rx="6" fill="none" stroke="#b42318" stroke-width="2"/>':'')+'<text x="'+mid+'" y="50" text-anchor="middle" font-size="'+(i===2?25:28)+'" font-weight="bold" fill="'+color+'">'+label+'</text><text x="'+mid+'" y="94" text-anchor="middle" font-size="44" font-weight="bold" fill="'+color+'">'+fmt(n(r)?r*100:null)+'％</text></g>';
  }).join('');
- return '<section class="pilotFunnel" aria-label="営業活動の実績と移行率"><div class="transitionHeading">各指標への移行率（実績は月累計）</div><div class="pilotScroll"><div class="pilotInner"><div class="pilotCards">'+cards+'</div><svg viewBox="0 0 1500 205" role="img" aria-label="アプローチ率・プレゼン率・クロージング率・契約率">'+arrows+'</svg></div></div></section>';
+ return '<section class="pilotFunnel" aria-label="営業活動の実績と移行率"><div class="transitionHeading">各指標への移行率（実績は月累計）</div><div class="pilotScroll"><div class="pilotInner"><div class="pilotCards">'+cards+'</div><svg viewBox="0 0 1500 160" role="img" aria-label="アプローチ率・プレゼン率・クロージング率・契約率">'+arrows+'</svg></div></div></section>';
 }
 
 function renderStaff(s,root){
