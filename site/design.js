@@ -107,6 +107,7 @@ function enlargePilotCardText(scope=document){
   elements.forEach((el,i)=>{if(Number.isFinite(sizes[i])){const extra=el.matches('.channelRows,.channelRows *')?4:el.matches('h3,.metric,.metric *,summary')?20/3:0;el.style.setProperty('font-size',(sizes[i]+4+extra)+'px','important');}});
  });
 }
+// Keep the main label size; maximize only the suffix within the remaining width.
 function fitPilotHoursTitle(){
  document.querySelectorAll('.staffReport[open] .pilotHoursTitle').forEach(line=>{
   const suffix=line.querySelector('.pilotHoursSuffix'),base=line.firstElementChild;
