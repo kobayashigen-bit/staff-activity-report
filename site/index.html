@@ -197,6 +197,20 @@ h1{font-size:25px}
  .transitionFlow{grid-template-columns:repeat(3,minmax(0,1fr) minmax(0,.65fr)) minmax(0,1fr)}
  .flowStage,.flowLink{min-width:0}
 }
+
+.pilotFunnel{background:#e6effc;border:1px solid #b7cceb;border-radius:14px;padding:24px;margin-bottom:18px}
+.pilotScroll{overflow-x:auto}.pilotInner{min-width:1350px}
+.pilotCards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.pilotCard{background:white;border:1px solid #c8d8ed;border-top:5px solid #6394e9;border-radius:14px;padding:22px;min-height:330px;color:#173e7c}
+.pilotLabel{font-size:24px;font-weight:700;line-height:1.6}
+.pilotValue{font-size:58px;font-weight:700;margin:20px 0 6px}.pilotValue span{font-size:24px;font-weight:400}
+.pilotPair{font-size:28px;font-weight:700;margin-top:35px}
+.pilotCard:first-child .pilotValue{font-size:45px;margin:8px 0}
+.pilotCard hr{border:0;border-top:1px solid #dfe7f1;margin:18px 0}
+.pilotRed .pilotLabel,.pilotRed .pilotValue,.pilotRed .pilotPair{color:#b42318}
+.pilotInner svg{display:block;width:100%;height:auto;font-family:Meiryo,"Yu Gothic",sans-serif}
+@media(max-width:700px){.pilotFunnel{padding:18px 12px}}
+@media print{.pilotFunnel{break-inside:avoid;padding:2mm}.pilotScroll{overflow:visible}.pilotInner{min-width:0}.pilotCard{padding:2mm;min-height:42mm}.pilotLabel{font-size:10pt}.pilotValue,.pilotCard:first-child .pilotValue{font-size:18pt}.pilotValue span{font-size:9pt}.pilotPair{font-size:10pt;margin-top:3mm}.pilotCards{gap:1mm}}
 </style></head><body>
 <header><h1 id="title">スタッフ別活動レポート</h1></header>
 <main><section class="filters" aria-label="表示条件">
@@ -344,6 +358,22 @@ function printSelectedStaff(){
  modal.querySelector('.printClose').focus();
 }
 
+
+function pilotFunnel(s,mentioned){
+ const n=v=>typeof v==='number'&&Number.isFinite(v),v=k=>s.metrics[k]?.value;
+ const vals=[v('visits'),v('approaches'),v('presentations'),v('closings'),s.contracts];
+ const keys=['visits','approaches','presentations','closings','contracts'];
+ const labels=['訪問件数','アプローチ数','プレゼン数','クロージング数','契約件数（口数）'];
+ const ratios=[n(vals[0])&&n(s.calls)&&vals[0]+s.calls>0&&n(vals[1])?vals[1]/(vals[0]+s.calls):null,s.presentationRate,s.closingRate,n(s.contracts)&&vals[3]>0?s.contracts/vals[3]:null];
+ const cards=vals.map((value,i)=>'<div class="pilotCard'+(mentioned.has(keys[i])?' pilotRed':'')+'"><div class="pilotLabel">'+labels[i]+'</div><div class="pilotValue">'+fmt(value)+' <span>件</span></div>'+(i===0?'<hr><div class="pilotLabel">声掛け数</div><div class="pilotValue">'+fmt(s.calls)+' <span>件</span></div>':'')+(i===4?'<div class="pilotPair">（'+fmt(s.contracts)+'件 / '+fmt(s.units)+'口）</div>':'')+'</div>').join('');
+ const arrows=ratios.map((r,i)=>{
+  const a=i*302+171,b=(i+1)*302+101,mid=(a+b)/2,label=['アプローチ率','プレゼン率','クロージング率','契約率'][i],color=mentioned.has(keys[i+1])?'#b42318':'#2467db';
+  const path='M '+(a-14)+' 0 C '+(a-14)+' 230 '+(b+14)+' 230 '+(b+14)+' 32 L '+(b+34)+' 32 L '+b+' 0 L '+(b-34)+' 32 L '+(b-14)+' 32 C '+(b-14)+' 180 '+(a+14)+' 180 '+(a+14)+' 0 Z';
+  return '<path d="'+path+'" fill="#2467db"/><text x="'+mid+'" y="62" text-anchor="middle" font-size="'+(i===2?25:28)+'" font-weight="bold" fill="'+color+'">'+label+'</text><text x="'+mid+'" y="113" text-anchor="middle" font-size="44" font-weight="bold" fill="'+color+'">'+fmt(n(r)?r*100:null)+'％</text>';
+ }).join('');
+ return '<section class="pilotFunnel" aria-label="営業活動の実績と移行率"><div class="transitionHeading">各指標への移行率</div><div class="pilotScroll"><div class="pilotInner"><div class="pilotCards">'+cards+'</div><svg viewBox="0 0 1500 205" role="img" aria-label="アプローチ率・プレゼン率・クロージング率・契約率">'+arrows+'</svg></div></div></section>';
+}
+
 function renderStaff(s,root){
  const $=field=>root.querySelector('[data-field="'+field+'"]');
  $('affiliation').textContent='';$('affiliation').hidden=true;
@@ -407,7 +437,7 @@ function renderStaff(s,root){
  $('cards').innerHTML=html;
  $('cards').appendChild($('cards').querySelector('[data-metric="combined"]'));
  $('cards').querySelector('[data-metric="visits"]').classList.toggle('noCalls',s.calls===0);
- root.querySelector('summary.identity').insertAdjacentHTML('afterend',flow);
+ root.querySelector('summary.identity').insertAdjacentHTML('afterend',areaKey==='iwate'&&s.branch==='盛岡'&&s.name==='菅原'?pilotFunnel(s,mentioned):flow);
 
 }
 
