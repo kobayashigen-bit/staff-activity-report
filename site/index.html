@@ -321,7 +321,7 @@ function staffDiagnosis(s){
    if(firstIndex<4){
     const metricNames={visits:'訪問件数',approaches:'アプローチ数',presentations:'プレゼン数',closings:'クロージング数'};
     const standard=Math.round(m[first[1]].goal/20*s.days),actual=Math.round(value(first[1])),gap=standard-actual;
-    result.push('同稼働日の優績者と比較すると、'+metricNames[first[1]]+'が'+gap+'件（目安：'+standard+'件－'+s.name+'さんの実績'+actual+'件）少なく、'+texts[first[1]]);
+    result.push('同稼働日の優績者と比較すると、'+metricNames[first[1]]+'が'+gap+'件（優績者：'+standard+'件－'+s.name+'さんの実績'+actual+'件）少なく、'+texts[first[1]]);
    }else result.push(first[2]+'が'+Math.round(first[3]*100)+'％であり、'+texts[first[1]]);
   }
   const targets=first?[{key:first[1],kind:firstIndex<4?'progress':'rate'}]:[];
