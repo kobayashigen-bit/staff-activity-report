@@ -167,6 +167,16 @@ h1{font-size:25px}
  .card[data-metric="combined"]>.channelDetails>summary{text-align:left}
  @media(max-width:600px){.staffReport .cards>.card[data-metric="combined"]{column-gap:10px}.card[data-metric="combined"]>.channelDetails{padding-left:8px!important}}
 }
+
+/* Requested readability increase: 2pt for transition headings, counts and captions. */
+.transitionHeading{font-size:calc(16px + 2pt)}
+.flowActual{font-size:calc(16px + 2pt)}
+.flowLink small{font-size:calc(11px + 2pt)}
+@media(max-width:600px){
+ .transitionHeading{font-size:calc(14px + 2pt)}
+ .flowActual{font-size:calc(11px + 2pt)}
+ .flowLink small{font-size:calc(9px + 2pt)}
+}
 </style></head><body>
 <header><h1 id="title">スタッフ別活動レポート</h1></header>
 <main><section class="filters" aria-label="表示条件">
@@ -238,14 +248,14 @@ function staffSituations(s,report){
  const ratio=k=>num(value(k))&&s.days>0&&m[k].goal>0?value(k)/(m[k].goal/20*s.days):null;
  const visits=ratio('visits'),approaches=ratio('approaches'),p=value('presentations'),c=value('closings'),a=value('approaches'),combined=value('combined');
  const conditions=[
-  [visits!==null&&visits<=.7+1e-10&&num(s.units)&&s.units<10,'訪問件数が不足している'],
-  [visits!==null&&approaches!==null&&visits>=.7-1e-10&&approaches<=.7+1e-10,'アプローチの前にお断りされることが多い'],
-  [num(p)&&num(a)&&a>0&&p/a<.1-1e-10,'プレゼンまで進めないことが多い'],
-  [num(p)&&num(c)&&p>0&&c/p<=.5+1e-10,'クロージングをしていない、またはできないトークの流れになっている'],
-  [num(s.contracts)&&num(c)&&c>0&&s.contracts/c<=.1+1e-10,'クロージングのタイミング、文言、言い方に修正余地がある']
+  [visits!==null&&visits<=.7+1e-10&&num(s.units)&&s.units<10,'訪問件数が不足している可能性がある'],
+  [visits!==null&&approaches!==null&&visits>=.7-1e-10&&approaches<=.7+1e-10,'アプローチの前にお断りされることが多い可能性がある'],
+  [num(p)&&num(a)&&a>0&&p/a<.1-1e-10,'プレゼンまで進めないことが多い可能性がある'],
+  [num(p)&&num(c)&&p>0&&c/p<=.5+1e-10,'クロージングをしていない、またはできないトークの流れになっている可能性がある'],
+  [num(s.contracts)&&num(c)&&c>0&&s.contracts/c<=.1+1e-10,'クロージングのタイミング、文言、言い方に修正余地がある可能性がある']
  ];
  const first=conditions.find(([matches])=>matches),result=first?[first[1]]:[];
- if(num(combined)&&num(c)&&combined>c)result.push('見込みランクを読み違えている');
+ if(num(combined)&&num(c)&&combined>c)result.push('見込みランクを読み違えている可能性がある');
  return result;
 }
 
@@ -323,12 +333,12 @@ function renderStaff(s,root){
  const situations=staffSituations(s,data);
  const mentioned=new Set();
  const related=[
-  ['訪問件数が不足している',['visits']],
-  ['アプローチの前にお断りされることが多い',['approaches']],
-  ['プレゼンまで進めないことが多い',['presentations']],
-  ['クロージングをしていない、またはできないトークの流れになっている',['closings']],
-  ['クロージングのタイミング、文言、言い方に修正余地がある',['closings','contracts']],
-  ['見込みランクを読み違えている',['combined']]
+  ['訪問件数が不足している可能性がある',['visits']],
+  ['アプローチの前にお断りされることが多い可能性がある',['approaches']],
+  ['プレゼンまで進めないことが多い可能性がある',['presentations']],
+  ['クロージングをしていない、またはできないトークの流れになっている可能性がある',['closings']],
+  ['クロージングのタイミング、文言、言い方に修正余地がある可能性がある',['closings','contracts']],
+  ['見込みランクを読み違えている可能性がある',['combined']]
  ];
  related.forEach(([text,keys])=>{if(situations.includes(text))keys.forEach(k=>mentioned.add(k));});
  const badgeFor=key=>{

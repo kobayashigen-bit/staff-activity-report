@@ -3,7 +3,7 @@ function applyDesign(scope=document){
  const keys=['reporting','dailyHours','visits','approaches','presentations','closings','contracts','units','combined'];
  const n=(k,fallback)=>Number.isFinite(Number(design[k]))?Math.max(0,Math.min(100,Number(design[k]))):fallback;
  const color=(k,fallback)=>/^#[0-9a-f]{6}$/i.test(design[k]||'')?design[k]:fallback;
- const fontIncrease={labelSize:2,valueSize:2,primaryValueSize:2,reminderSize:5};
+ const fontIncrease={labelSize:4,valueSize:2,primaryValueSize:2,reminderSize:5};
  const size=(selector,key,fallback)=>`${selector}{font-size:${n(key,fallback)+(fontIncrease[key]||0)}pt!important}`;
  let css=`:root{--navy:${color('headerColor','#173e7c')};--blue:${color('numberColor','#2467db')};--bg:${color('pageBackground','#f4f7fb')}}
  .card.attention,.assessment{background:${color('issueBackground','#fff4df')}!important}
@@ -21,7 +21,7 @@ function applyDesign(scope=document){
  .card .channelDetails summary,.channelRows>div,.compactMeta,.subMetricLabel{font-size:calc(12px + 2pt)}
  .card[data-metric="dailyHours"] .compactMeta{font-size:calc(12px + 5pt)}
  @media(max-width:600px){
-  .staffReport .cards>.card h3{font-size:calc(12px + 2pt)!important}
+  .staffReport .cards>.card h3{font-size:calc(12px + 4pt)!important}
   .staffReport .cards>.card .metric{font-size:calc(22px + 2pt)!important}
   .staffReport .cards>.card .reportReminder{font-size:calc(11px + 5pt)!important}
   .card .channelDetails summary,.channelRows>div,.compactMeta,.subMetricLabel{font-size:calc(10px + 2pt)}
