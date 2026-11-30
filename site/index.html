@@ -282,6 +282,32 @@ function staffSituations(s,report){
  const m=s.metrics||{},num=v=>typeof v==='number'&&Number.isFinite(v),value=k=>m[k]?.value;
  const ratio=k=>num(value(k))&&s.days>0&&m[k].goal>0?value(k)/(m[k].goal/20*s.days):null;
  const visits=ratio('visits'),approaches=ratio('approaches'),p=value('presentations'),c=value('closings'),a=value('approaches'),combined=value('combined');
+
+ if(areaKey==='iwate'&&s.branch==='盛岡'&&s.name==='菅原'){
+  const texts={
+   visits:'訪問件数が不足している可能性がある',
+   approaches:'アプローチの前にお断りされることが多い可能性がある',
+   presentations:'プレゼンまで進めないことが多い可能性がある',
+   closings:'クロージングをしていない、またはできないトークの流れになっている可能性がある',
+   contracts:'テストクロージング不足により契約見込が薄いお客様にクロージングを掛けている可能性がある'
+  };
+  const lowProgress=k=>ratio(k)!==null&&ratio(k)<=.7+1e-10;
+  const lowRate=(numerator,denominator,limit)=>num(numerator)&&num(denominator)&&denominator>0&&numerator/denominator<=limit+1e-10;
+  const contactTotal=num(value('visits'))?value('visits')+(num(s.calls)?s.calls:0):null;
+  const checks=[
+   [lowProgress('visits')&&num(s.units)&&s.units<10,'visits'],
+   [lowProgress('approaches'),'approaches'],
+   [lowProgress('presentations'),'presentations'],
+   [lowProgress('closings'),'closings'],
+   [lowRate(a,contactTotal,.05),'approaches'],
+   [lowRate(p,a,.20),'presentations'],
+   [lowRate(c,p,.50),'closings'],
+   [lowRate(s.contracts,c,.20),'contracts']
+  ];
+  const first=checks.find(([matches])=>matches),result=first?[texts[first[1]]]:[];
+  if(num(combined)&&num(c)&&combined>c)result.push('見込みランクを読み違えている可能性がある');
+  return [...new Set(result)];
+ }
  const conditions=[
   [visits!==null&&visits<=.7+1e-10&&num(s.units)&&s.units<10,'訪問件数が不足している可能性がある'],
   [visits!==null&&approaches!==null&&visits>=.7-1e-10&&approaches<=.7+1e-10,'アプローチの前にお断りされることが多い可能性がある'],
@@ -389,7 +415,7 @@ function renderStaff(s,root){
   ['プレゼンまで進めないことが多い可能性がある',['presentations']],
   ['クロージングをしていない、またはできないトークの流れになっている可能性がある',['closings']],
   ['クロージングのタイミング、文言、言い方に修正余地がある可能性がある',['closings','contracts']],
-  ['見込みランクを読み違えている可能性がある',['combined']]
+  ['テストクロージング不足により契約見込が薄いお客様にクロージングを掛けている可能性がある',['contracts']],['見込みランクを読み違えている可能性がある',['combined']]
  ];
  related.forEach(([text,keys])=>{if(situations.includes(text))keys.forEach(k=>mentioned.add(k));});
  const badgeFor=key=>{
