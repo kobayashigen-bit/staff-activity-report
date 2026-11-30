@@ -59,6 +59,7 @@ function applyDesign(scope=document){
   }
   staff.querySelector('[data-field="assessment"]').hidden=design.showAssessment===false||!staff.querySelector('.assessmentGap');
  });
+ enlargePilotCardText(scope);
  if(scope===document)requestAnimationFrame(syncClosedCardHeights);
  scope.querySelectorAll('.reportReminder').forEach(x=>x.textContent=design.reminder??'出勤日数分の日報が入力されているかご確認ください');
  scope.querySelectorAll('.attentionLabel,.assessmentBadge').forEach(x=>x.textContent=design.badge||'要確認');
@@ -88,3 +89,20 @@ document.addEventListener('toggle',event=>{
  if(event.target.matches('.staffReport,.channelDetails')){cancelAnimationFrame(cardHeightFrame);cardHeightFrame=requestAnimationFrame(syncClosedCardHeights);}
 },true);
 window.addEventListener('resize',()=>{cancelAnimationFrame(cardHeightFrame);cardHeightFrame=requestAnimationFrame(syncClosedCardHeights);});
+
+/* Only the Morioka Sugawara pilot: add exactly 3pt to existing card typography. */
+const pilotFontOriginals=new WeakMap();
+function enlargePilotCardText(scope=document){
+ const staff=[...scope.querySelectorAll('.staffReport')].filter(x=>x.querySelector('.pilotFunnel'));
+ staff.forEach(root=>{
+  const elements=[...root.querySelectorAll('.card,.card *')];
+  elements.forEach(el=>{
+   const old=pilotFontOriginals.get(el);
+   if(old){if(old.value)el.style.setProperty('font-size',old.value,old.priority);else el.style.removeProperty('font-size');}
+   else pilotFontOriginals.set(el,{value:el.style.getPropertyValue('font-size'),priority:el.style.getPropertyPriority('font-size')});
+  });
+  const sizes=elements.map(el=>parseFloat(getComputedStyle(el).fontSize));
+  elements.forEach((el,i)=>{if(Number.isFinite(sizes[i]))el.style.setProperty('font-size',(sizes[i]+4)+'px','important');});
+ });
+}
+window.addEventListener('resize',()=>enlargePilotCardText());
