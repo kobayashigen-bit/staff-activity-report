@@ -91,7 +91,7 @@ document.addEventListener('toggle',event=>{
 },true);
 window.addEventListener('resize',()=>{cancelAnimationFrame(cardHeightFrame);cardHeightFrame=requestAnimationFrame(syncClosedCardHeights);});
 
-/* Only the Morioka Sugawara pilot: add exactly 3pt to existing card typography. */
+/* Shared activity-card typography for all areas. */
 const pilotFontOriginals=new WeakMap();
 function enlargePilotCardText(scope=document){
  const staff=[...scope.querySelectorAll('.staffReport')].filter(x=>x.querySelector('.pilotFunnel'));
@@ -155,7 +155,7 @@ function matchPilotTypography(){
   }
   const ref=root.querySelector('.card[data-metric="approaches"]');
   const svg=funnel.querySelector('svg'),scale=svg.getBoundingClientRect().width/1500;
-  if(ref&&scale>0)svg.querySelectorAll('text').forEach((text,i)=>{
+  if(ref&&scale>0)svg.querySelectorAll('.rateName,.rateValue').forEach((text,i)=>{
    const source=ref.querySelector(i%2?'.progressHeading b':'.progressHeading>span');
    if(source)text.style.fontSize=(parseFloat(getComputedStyle(source).fontSize)/scale)+'px';
   });
