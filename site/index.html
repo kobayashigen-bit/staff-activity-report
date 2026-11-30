@@ -249,6 +249,10 @@ h1{font-size:25px}
 }
 .kandaTrends .cards .progressHeading{align-items:flex-end}
 .kandaTrends .cards .progressHeading>span{white-space:nowrap!important}
+
+.staffReport.kandaTrends .cards>.card{border:1.5px solid #8199b8!important}
+.staffReport.kandaTrends .cards>.kandaCheckCard{border:2px solid #b42318!important}
+.kandaTrends .trendCallout{fill:#173e7c}
 </style></head><body>
 <header><h1 id="title">スタッフ別活動レポート</h1></header>
 <main><section class="filters" aria-label="表示条件">
@@ -513,15 +517,19 @@ function addKandaTrends(s,root){
  const uid='trend-'+key+'-',format=v=>fmt(v,time?1:0);
  const defs=colors.map((c,i)=>'<pattern id="'+uid+i+'" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="'+c+'"/>'+patterns[i]+'</pattern>').join('');
  const rowSvg=rows.map((vals,j)=>{
- const y=30+j*78,month=Number((j?data.month:previousTrendMonth(data.month)).slice(5));
+ const y=30+j*140,month=Number((j?data.month:previousTrendMonth(data.month)).slice(5));
  let x=64;
  let marks='<text x="8" y="'+(y+29)+'" font-size="18">'+month+'月</text>';
  if(!vals)return marks+'<text x="70" y="'+(y+29)+'" font-size="16">実績を取得できませんでした</text>';
- vals.forEach((v,i)=>{const w=v/max*720;if(v>0){const cx=x+w/2,label=format(v)+unit;marks+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="48" fill="'+(plain?colors[0]:'url(#'+uid+i+')')+'"><title>'+esc(plain?'報告日数':channels[i][0])+' '+label+'</title></rect><g class="trendInsideLabel" data-width="'+w+'"><rect x="'+cx+'" y="'+(y+4)+'" height="40" rx="2" fill="white"/><text x="'+cx+'" y="'+(y+25)+'" dominant-baseline="middle" text-anchor="middle" font-size="32" font-weight="700">'+label+'</text></g>';}x+=w;});
+ const callouts=[];
+ vals.forEach((v,i)=>{const w=v/max*720;if(v>0){const cx=x+w/2,label=format(v)+unit;marks+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="48" fill="'+(plain?colors[0]:'url(#'+uid+i+')')+'"><title>'+esc(plain?'報告日数':channels[i][0])+' '+label+'</title></rect>';if(w<120){callouts.push({cx,label});}else{marks+='<g class="trendInsideLabel" data-width="'+w+'"><rect x="'+cx+'" y="'+(y+4)+'" height="40" rx="2" fill="white"/><text x="'+cx+'" y="'+(y+25)+'" dominant-baseline="middle" text-anchor="middle" font-size="32" font-weight="700">'+label+'</text></g>';}}x+=w;});
+ let last=10;callouts.forEach(c=>{c.tx=Math.max(64,c.cx,last+110);last=c.tx;});
+ if(callouts.length&&last>770){const shift=last-770;callouts.forEach(c=>c.tx-=shift);}
+ callouts.forEach(c=>{marks+='<path d="M'+c.cx+' '+(y+48)+' V'+(y+63)+' L'+c.tx+' '+(y+78)+'" fill="none" stroke="#62748b" stroke-width="1"/><text class="trendCallout" x="'+c.tx+'" y="'+(y+103)+'" text-anchor="middle" font-size="22" font-weight="700">'+c.label+'</text>';});
  return marks+'<text x="'+(x+9)+'" y="'+(y+29)+'" font-size="18">'+format(sum(vals))+unit+'</text>';
  }).join('');
  const block=document.createElement('section');block.className='twoMonthTrend';
- block.innerHTML='<h4>直近2か月の推移'+(time?'（累計時間）':'')+'</h4><p class="trendPeriod">'+esc(previousTrendMonth(data.month))+' 月全体 ／ '+esc(data.month)+' '+esc(data.reportUntil)+'まで</p><svg viewBox="0 0 900 205" role="img" aria-label="'+esc(card.querySelector('h3').textContent)+'の2か月推移"><defs>'+defs+'</defs>'+rowSvg+'<path d="M64 174H784" stroke="#b9c5d5" fill="none"/><text x="64" y="196" font-size="14">0</text><text x="424" y="196" text-anchor="middle" font-size="14">'+format(max/2)+'</text><text x="784" y="196" text-anchor="end" font-size="14">'+format(max)+' '+unit+'</text></svg>'+(plain?'':'<div class="trendLegend">'+channels.map(([label],i)=>'<span><svg viewBox="0 0 24 20" aria-hidden="true"><rect width="24" height="20" fill="url(#'+uid+i+')"/></svg>'+label+'</span>').join('')+'</div><details class="trendBreakdown"><summary>2か月のチャネル別実績</summary><table><thead><tr><th>チャネル</th><th>'+esc(previousTrendMonth(data.month))+'</th><th>'+esc(data.month)+'</th></tr></thead><tbody>'+channels.map(([label],i)=>'<tr><td>'+label+'</td>'+rows.map(v=>'<td>'+(v?format(v[i])+unit:'取得不可')+'</td>').join('')+'</tr>').join('')+'</tbody></table></details>');
+ block.innerHTML='<h4>直近2か月の推移'+(time?'（累計時間）':'')+'</h4><p class="trendPeriod">'+esc(previousTrendMonth(data.month))+' 月全体 ／ '+esc(data.month)+' '+esc(data.reportUntil)+'まで</p><svg viewBox="0 0 900 330" role="img" aria-label="'+esc(card.querySelector('h3').textContent)+'の2か月推移"><defs>'+defs+'</defs>'+rowSvg+'<path d="M64 300H784" stroke="#b9c5d5" fill="none"/><text x="64" y="322" font-size="14">0</text><text x="424" y="322" text-anchor="middle" font-size="14">'+format(max/2)+'</text><text x="784" y="322" text-anchor="end" font-size="14">'+format(max)+' '+unit+'</text></svg>'+(plain?'':'<div class="trendLegend">'+channels.map(([label],i)=>'<span><svg viewBox="0 0 24 20" aria-hidden="true"><rect width="24" height="20" fill="url(#'+uid+i+')"/></svg>'+label+'</span>').join('')+'</div><details class="trendBreakdown"><summary>2か月のチャネル別実績</summary><table><thead><tr><th>チャネル</th><th>'+esc(previousTrendMonth(data.month))+'</th><th>'+esc(data.month)+'</th></tr></thead><tbody>'+channels.map(([label],i)=>'<tr><td>'+label+'</td>'+rows.map(v=>'<td>'+(v?format(v[i])+unit:'取得不可')+'</td>').join('')+'</tr>').join('')+'</tbody></table></details>');
  block.querySelectorAll('.trendBreakdown').forEach(el=>el.remove());
  card.querySelectorAll('.channelDetails').forEach(el=>el.remove());
  if(key==='visits')card.querySelector('.subMetricLabel')?.remove();
@@ -532,6 +540,7 @@ function addKandaTrends(s,root){
 
 
 function scheduleKandaFit(){requestAnimationFrame(()=>requestAnimationFrame(fitKandaTrendText));}
+const kandaLabelSizes=new WeakMap();
 function fitKandaTrendText(scope){
  const host=scope?.querySelectorAll?scope:document;
  host.querySelectorAll('.kandaTrends[open]').forEach(root=>{
@@ -543,7 +552,12 @@ function fitKandaTrendText(scope){
    text.style.setProperty('font-size',font+'px','important');const width=Math.max(.1,Math.min(available+2-shrink,text.getComputedTextLength()+2)),height=Math.max(.1,Math.min(44-shrink,font*1.22)),cy=Number(text.getAttribute('y'));
    rect.setAttribute('width',width);rect.setAttribute('x',Number(text.getAttribute('x'))-width/2);rect.setAttribute('height',height);rect.setAttribute('y',cy-height/2);
   });
+  root.querySelectorAll('.cards .card').forEach(card=>{
+   const inPrint=!!card.closest('.printPage'),title=card.querySelector('h3'),percent=card.querySelector('.progressHeading b');
+   for(const [el,extra] of [[title,4],[percent,20/3]])if(el){if(!kandaLabelSizes.has(el))kandaLabelSizes.set(el,parseFloat(getComputedStyle(el).fontSize));const size=inPrint?(el===title?20:80/3):kandaLabelSizes.get(el)+extra;el.style.setProperty('font-size',size+'px','important');}
+  });
   root.querySelectorAll('.progressTarget').forEach(el=>{
+   if(el.closest('.cards')){const caption=el.closest('.visualProgress')?.querySelector('.progressHeading>span');if(caption)el.style.setProperty('font-size',getComputedStyle(caption).fontSize,'important');return;}
    el.style.whiteSpace='nowrap';let lo=1,hi=el.closest('.pilotFunnel')?30:30;const available=el.clientWidth;if(!available)return;
    for(let i=0;i<16;i++){const mid=(lo+hi)/2;el.style.setProperty('font-size',mid+'px','important');if(el.scrollWidth<=available)lo=mid;else hi=mid;}el.style.setProperty('font-size',lo+'px','important');
   });
