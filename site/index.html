@@ -230,6 +230,24 @@ h1{font-size:25px}
 .twoMonthTrend{margin-top:20px;border-top:1px solid var(--line);padding-top:14px;break-inside:avoid}.twoMonthTrend h4{font-size:20px;margin:0}.trendPeriod{font-size:13px;color:var(--muted);margin:4px 0}
 .twoMonthTrend>svg{width:100%;height:auto;display:block;fill:var(--ink);font-family:Meiryo,sans-serif}.trendLegend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px}.trendLegend span{display:flex;gap:6px;align-items:center}.trendLegend svg{width:24px;height:20px}.trendBreakdown summary{font-size:16px}.trendBreakdown table{font-size:14px}
 @media print{.staffReport.kandaTrends .cards>.card{width:100%!important}.twoMonthTrend{print-color-adjust:exact;-webkit-print-color-adjust:exact}.trendBreakdown>table{display:table!important}.trendBreakdown summary{display:none}.twoMonthTrend h4{font-size:12pt}}
+
+.kandaTrends .progressHeading>span{font-size:calc(16px + 5pt)!important;line-height:1.2;white-space:normal}
+.kandaTrends .pilotProgress .progressHeading>span{font-size:calc(15px + 5pt)!important}
+.kandaTrends .pilotCard:first-child .pilotProgress{margin-top:6px;margin-bottom:0}.kandaTrends .pilotCard:first-child hr{margin:6px 0}.kandaTrends .pilotCard:first-child .pilotValue{margin:4px 0}
+.kandaTrends .pilotProgress .progressHeading{align-items:end}.kandaTrends .progressTarget{white-space:nowrap;line-height:1.35}
+.staffReport.kandaTrends .cards>.kandaCheckCard{position:relative;padding-top:62px!important;border:2px solid #b42318!important;overflow:hidden!important}
+.kandaTrends .kandaCheckCard>.evidenceCheck{position:absolute;top:0;left:0;right:0;display:block;margin:0;padding:8px 14px;border-radius:0;background:#b42318;color:white!important;font-size:20px!important;line-height:1.5}
+.kandaTrends .trendInsideLabel text{fill:#173e7c}
+@media screen{
+.kandaTrends .pilotCard:first-child{position:relative;height:330px;min-height:330px}
+.kandaTrends .pilotCard:first-child>.pilotLabel{position:absolute;top:60px;left:22px;right:22px;line-height:1.1}
+.kandaTrends .pilotCard:first-child>.pilotValue{position:absolute;top:100px;left:22px;right:22px;line-height:1.15;margin:0}
+.kandaTrends .pilotCard:first-child>.pilotProgress{position:absolute;top:137px;left:22px;right:22px;margin:0}
+.kandaTrends .pilotCard:first-child>hr{display:none}
+.kandaTrends .pilotCard:first-child>.pilotLabel:nth-last-child(2){top:251px}
+.kandaTrends .pilotCard:first-child>.pilotValue:last-child{top:286px}
+}
+.kandaTrends .cards .progressHeading{align-items:flex-end}
 </style></head><body>
 <header><h1 id="title">スタッフ別活動レポート</h1></header>
 <main><section class="filters" aria-label="表示条件">
@@ -399,7 +417,7 @@ function printSelectedStaff(){
  const page='<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>'+esc(document.title)+' 印刷</title><style>'+style+'\n'+printCSS+'</style></head><body>'+clones.map(clone=>'<div class="printPage"><div class="printTitle">'+esc(document.title)+' / '+esc(printPeriod(data))+'</div>'+clone.outerHTML+'</div>').join('')+'</body></html>';
  const modal=document.createElement('div');modal.className='printModal';modal.setAttribute('role','dialog');modal.setAttribute('aria-label','スタッフ別 A4印刷プレビュー');modal.setAttribute('aria-modal','true');
  modal.innerHTML='<div class="printToolbar"><strong>A4縦・'+members.length+'名分の印刷プレビュー</strong><span>チャネル別の内訳も印刷します（複数ページ）</span><button class="printGo">印刷する</button><button class="printClose">閉じる</button></div><iframe title="A4印刷イメージ" class="printFrame"></iframe>';
- document.body.append(modal);const frame=modal.querySelector('iframe');frame.srcdoc=page;
+ document.body.append(modal);const frame=modal.querySelector('iframe');frame.onload=()=>fitKandaTrendText(frame.contentDocument);frame.srcdoc=page;
  modal.querySelector('.printGo').onclick=()=>{frame.contentWindow.focus();frame.contentWindow.print();};
  const close=()=>{modal.remove();$('printSelected').focus();};
  modal.querySelector('.printClose').onclick=close;
@@ -420,7 +438,7 @@ function pilotFunnel(s,targets){
   const key=keys[i],metric=s.metrics[key],standard=metric&&s.days>0?metric.goal/20*s.days:null;
   const progress=n(value)&&standard>0?value/standard*100:null;
   const barValue=progress==null?0:Math.max(0,Math.min(100,progress));
-  const progressHtml=i>=1&&i<=3?'<div class="pilotProgress"><div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>同稼働日の優績者比</span><b>'+fmt(progress)+'％</b></div><div class="progressTrack" role="img" aria-label="同稼働日の優績者比 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div><div class="progressTarget">同稼働日の優績者：'+fmt(standard)+'件</div></div></div>':'';
+  const progressHtml=(i>=1&&i<=3)||(i===0&&isKandaTrend(s))?'<div class="pilotProgress"><div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>同稼働日の優績者比</span><b>'+fmt(progress)+'％</b></div><div class="progressTrack" role="img" aria-label="同稼働日の優績者比 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div><div class="progressTarget">同稼働日の優績者：'+fmt(standard)+'件</div></div></div>':'';
   return '<div class="pilotCard'+(countCheck(key)?' pilotRed':'')+'">'+(countCheck(key)?'<div class="pilotCheckRibbon">ここを要チェック</div>':'')+'<div class="pilotLabel">'+labels[i]+'</div><div class="pilotValue">'+fmt(value)+' <span>件</span>'+(i===4?'<span class="pilotUnitsInline">（'+fmt(s.units)+'口）</span>':'')+'</div>'+progressHtml+(i===0?'<hr><div class="pilotLabel">声掛け数</div><div class="pilotValue">'+fmt(s.calls)+' <span>件</span></div>':'')+'</div>';
  }).join('');
  const arrows=ratios.map((r,i)=>{
@@ -437,6 +455,8 @@ function previousTrendMonth(month){const [y,m]=month.split('-').map(Number);retu
 function addKandaTrends(s,root){
  if(!isKandaTrend(s))return;
  root.classList.add('kandaTrends');
+ root.querySelectorAll('.progressHeading>span').forEach(el=>el.innerHTML='同稼働日の<br>優績者比');
+ scheduleKandaFit();
  const previous=priorTrendReport?.month===previousTrendMonth(data.month)?priorTrendReport.staff.find(isKandaTrend):null;
  const channels=[['ブロック',[0]],['自社イベント',[2]],['店頭イベント',[1]],['施行後訪問',[3]],['その他',[4,5]]];
  const colors=['#3976db','#28a58a','#dfab44','#8971c9','#93a1b7'];
@@ -458,14 +478,40 @@ function addKandaTrends(s,root){
  let x=64;
  let marks='<text x="8" y="'+(y+29)+'" font-size="18">'+month+'月</text>';
  if(!vals)return marks+'<text x="70" y="'+(y+29)+'" font-size="16">実績を取得できませんでした</text>';
- vals.forEach((v,i)=>{const w=v/max*720;if(v>0){marks+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="48" fill="'+(plain?colors[0]:'url(#'+uid+i+')')+'"><title>'+esc(plain?'報告日数':channels[i][0])+' '+format(v)+unit+'</title></rect>';if(w>=24){const label=format(v),cx=x+w/2;marks+='<rect x="'+(cx-Math.min(w-2,label.length*9+8)/2)+'" y="'+(y+7)+'" width="'+Math.min(w-2,label.length*9+8)+'" height="34" rx="2" fill="white"/><text x="'+cx+'" y="'+(y+21)+'" text-anchor="middle" font-size="14" font-weight="700">'+label+'</text><text x="'+cx+'" y="'+(y+36)+'" text-anchor="middle" font-size="12">'+unit+'</text>';}}x+=w;});
+ vals.forEach((v,i)=>{const w=v/max*720;if(v>0){const cx=x+w/2,label=format(v)+unit;marks+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="48" fill="'+(plain?colors[0]:'url(#'+uid+i+')')+'"><title>'+esc(plain?'報告日数':channels[i][0])+' '+label+'</title></rect><g class="trendInsideLabel" data-width="'+w+'"><rect x="'+cx+'" y="'+(y+4)+'" height="40" rx="2" fill="white"/><text x="'+cx+'" y="'+(y+25)+'" dominant-baseline="middle" text-anchor="middle" font-size="32" font-weight="700">'+label+'</text></g>';}x+=w;});
  return marks+'<text x="'+(x+9)+'" y="'+(y+29)+'" font-size="18">'+format(sum(vals))+unit+'</text>';
  }).join('');
  const block=document.createElement('section');block.className='twoMonthTrend';
  block.innerHTML='<h4>直近2か月の推移'+(time?'（累計時間）':'')+'</h4><p class="trendPeriod">'+esc(previousTrendMonth(data.month))+' 月全体 ／ '+esc(data.month)+' '+esc(data.reportUntil)+'まで</p><svg viewBox="0 0 900 205" role="img" aria-label="'+esc(card.querySelector('h3').textContent)+'の2か月推移"><defs>'+defs+'</defs>'+rowSvg+'<path d="M64 174H784" stroke="#b9c5d5" fill="none"/><text x="64" y="196" font-size="14">0</text><text x="424" y="196" text-anchor="middle" font-size="14">'+format(max/2)+'</text><text x="784" y="196" text-anchor="end" font-size="14">'+format(max)+' '+unit+'</text></svg>'+(plain?'':'<div class="trendLegend">'+channels.map(([label],i)=>'<span><svg viewBox="0 0 24 20" aria-hidden="true"><rect width="24" height="20" fill="url(#'+uid+i+')"/></svg>'+label+'</span>').join('')+'</div><details class="trendBreakdown"><summary>2か月のチャネル別実績</summary><table><thead><tr><th>チャネル</th><th>'+esc(previousTrendMonth(data.month))+'</th><th>'+esc(data.month)+'</th></tr></thead><tbody>'+channels.map(([label],i)=>'<tr><td>'+label+'</td>'+rows.map(v=>'<td>'+(v?format(v[i])+unit:'取得不可')+'</td>').join('')+'</tr>').join('')+'</tbody></table></details>');
+ block.querySelectorAll('.trendBreakdown').forEach(el=>el.remove());
+ card.querySelectorAll('.channelDetails').forEach(el=>el.remove());
+ if(key==='visits')card.querySelector('.subMetricLabel')?.remove();
+ const badge=card.querySelector('.evidenceCheck');if(badge){card.classList.add('kandaCheckCard');card.prepend(badge);}
  card.append(block);
  });
 }
+
+
+function scheduleKandaFit(){requestAnimationFrame(()=>requestAnimationFrame(fitKandaTrendText));}
+function fitKandaTrendText(scope){
+ const host=scope?.querySelectorAll?scope:document;
+ host.querySelectorAll('.kandaTrends[open]').forEach(root=>{
+  root.querySelectorAll('.trendInsideLabel').forEach(g=>{
+   const text=g.querySelector('text'),rect=g.querySelector('rect'),available=Math.max(.1,Number(g.dataset.width)-2);
+   let lo=.1,hi=36;
+   for(let i=0;i<16;i++){const mid=(lo+hi)/2;text.style.setProperty('font-size',mid+'px','important');if(text.getComputedTextLength()<=available)lo=mid;else hi=mid;}
+   text.style.setProperty('font-size',lo+'px','important');const width=Math.min(available+2,text.getComputedTextLength()+2),height=Math.min(44,lo*1.22),cy=Number(text.getAttribute('y'));
+   rect.setAttribute('width',width);rect.setAttribute('x',Number(text.getAttribute('x'))-width/2);rect.setAttribute('height',height);rect.setAttribute('y',cy-height/2);
+  });
+  root.querySelectorAll('.progressTarget').forEach(el=>{
+   el.style.whiteSpace='nowrap';let lo=1,hi=el.closest('.pilotFunnel')?30:30;const available=el.clientWidth;if(!available)return;
+   for(let i=0;i<16;i++){const mid=(lo+hi)/2;el.style.setProperty('font-size',mid+'px','important');if(el.scrollWidth<=available)lo=mid;else hi=mid;}el.style.setProperty('font-size',lo+'px','important');
+  });
+ });
+}
+document.addEventListener('toggle',event=>{if(event.target.matches('.kandaTrends'))scheduleKandaFit();},true);
+window.addEventListener('resize',scheduleKandaFit);
+if(document.fonts)document.fonts.ready.then(scheduleKandaFit);
 
 function renderStaff(s,root){
  const $=field=>root.querySelector('[data-field="'+field+'"]');
