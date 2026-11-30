@@ -60,7 +60,7 @@ function applyDesign(scope=document){
   staff.querySelector('[data-field="assessment"]').hidden=design.showAssessment===false||!staff.querySelector('.assessmentGap');
  });
  enlargePilotCardText(scope);
- if(scope===document)requestAnimationFrame(fitPilotHoursTitle);
+ if(scope===document)requestAnimationFrame(()=>{fitPilotHoursTitle();matchPilotTypography();});
  if(scope===document)requestAnimationFrame(syncClosedCardHeights);
  scope.querySelectorAll('.reportReminder').forEach(x=>x.textContent=design.reminder??'出勤日数分の日報が入力されているかご確認ください');
  scope.querySelectorAll('.attentionLabel,.assessmentBadge').forEach(x=>x.textContent=design.badge||'要確認');
@@ -130,3 +130,25 @@ document.addEventListener('toggle',event=>{
  if(event.target.matches('.staffReport'))requestAnimationFrame(()=>{fitPilotHoursTitle();syncClosedCardHeights();});
 },true);
 if(document.fonts)document.fonts.ready.then(fitPilotHoursTitle);
+
+function matchPilotTypography(){
+ document.querySelectorAll('.staffReport[open]').forEach(root=>{
+  const funnel=root.querySelector('.pilotFunnel');if(!funnel)return;
+  const copy=(target,source)=>{if(target&&source)target.style.setProperty('font-size',getComputedStyle(source).fontSize,'important');};
+  const keys=['visits','approaches','presentations','closings','contracts'];
+  funnel.querySelectorAll('.pilotCard').forEach((card,i)=>{
+   const ref=root.querySelector('.card[data-metric="'+keys[i]+'"]');if(!ref)return;
+   card.querySelectorAll('.pilotLabel').forEach(el=>copy(el,ref.querySelector('h3')));
+   card.querySelectorAll('.pilotValue').forEach(el=>copy(el,ref.querySelector('.metric')));
+   card.querySelectorAll('.pilotValue span').forEach(el=>copy(el,ref.querySelector('.unit')));
+  });
+  const ref=root.querySelector('.card[data-metric="approaches"]');
+  const svg=funnel.querySelector('svg'),scale=svg.getBoundingClientRect().width/1500;
+  if(ref&&scale>0)svg.querySelectorAll('text').forEach((text,i)=>{
+   const source=ref.querySelector(i%2?'.progress strong':'.progress');
+   if(source)text.style.fontSize=(parseFloat(getComputedStyle(source).fontSize)/scale)+'px';
+  });
+ });
+}
+window.addEventListener('resize',()=>requestAnimationFrame(matchPilotTypography));
+document.addEventListener('toggle',event=>{if(event.target.matches('.staffReport'))requestAnimationFrame(matchPilotTypography);},true);
