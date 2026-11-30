@@ -188,6 +188,15 @@ h1{font-size:25px}
  .transitionFlow{padding:18px 6px;min-height:170px;column-gap:3px;row-gap:12px}
  .flowStage{font-size:calc(10px + 4pt)}
 }
+
+/* Use available screen width while keeping the report inside the viewport. */
+@media screen{
+ main{max-width:none;width:100%;padding-left:8px;padding-right:8px}
+ .staffReport,.staffReport:last-child{padding-left:6px;padding-right:6px}
+ .staffReport>.transitionFlow{width:100%;max-width:100%;min-width:0}
+ .transitionFlow{grid-template-columns:repeat(3,minmax(0,1fr) minmax(0,.65fr)) minmax(0,1fr)}
+ .flowStage,.flowLink{min-width:0}
+}
 </style></head><body>
 <header><h1 id="title">スタッフ別活動レポート</h1></header>
 <main><section class="filters" aria-label="表示条件">
