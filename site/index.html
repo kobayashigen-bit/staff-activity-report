@@ -207,7 +207,9 @@ h1{font-size:25px}
 .pilotPair{font-size:28px;font-weight:700;margin-top:35px}
 .pilotCard:first-child .pilotValue{font-size:45px;margin:8px 0}
 .pilotCard hr{border:0;border-top:1px solid #dfe7f1;margin:18px 0}
-.pilotRed .pilotLabel,.pilotRed .pilotValue,.pilotRed .pilotPair{color:#b42318}.pilotCard.pilotRed{border:2px solid #b42318}
+.pilotRed .pilotLabel,.pilotRed .pilotValue,.pilotRed .pilotPair{color:#b42318}.pilotCard.pilotRed{border:2px solid #b42318;overflow:hidden}
+.pilotCheckRibbon{margin:-22px -22px 16px;padding:8px 16px;background:#b42318;color:#fff;font-size:20px;font-weight:700;line-height:1.5}
+@media print{.pilotCheckRibbon{margin:-2mm -2mm 2mm;padding:1mm 2mm;font-size:9pt}}
 .pilotInner svg{display:block;width:100%;height:auto;font-family:Meiryo,"Yu Gothic",sans-serif}
 @media(max-width:700px){.pilotFunnel{padding:18px 12px}}
 @media print{.pilotFunnel{break-inside:avoid;padding:2mm}.pilotScroll{overflow:visible}.pilotInner{min-width:0}.pilotCard{padding:2mm;min-height:42mm}.pilotLabel{font-size:10pt}.pilotValue,.pilotCard:first-child .pilotValue{font-size:18pt}.pilotValue span{font-size:9pt}.pilotPair{font-size:10pt;margin-top:3mm}.pilotCards{gap:1mm}}
@@ -397,7 +399,7 @@ function pilotFunnel(s,mentioned){
  const keys=['visits','approaches','presentations','closings','contracts'];
  const labels=['訪問件数','アプローチ数','プレゼン数','クロージング数','契約件数（口数）'];
  const ratios=[n(vals[0])&&n(s.calls)&&vals[0]+s.calls>0&&n(vals[1])?vals[1]/(vals[0]+s.calls):null,s.presentationRate,s.closingRate,n(s.contracts)&&vals[3]>0?s.contracts/vals[3]:null];
- const cards=vals.map((value,i)=>'<div class="pilotCard'+(mentioned.has(keys[i])?' pilotRed':'')+'"><div class="pilotLabel">'+labels[i]+'</div><div class="pilotValue">'+fmt(value)+' <span>件</span>'+(i===4?'<span class="pilotUnitsInline">（'+fmt(s.units)+'口）</span>':'')+'</div>'+(i===0?'<hr><div class="pilotLabel">声掛け数</div><div class="pilotValue">'+fmt(s.calls)+' <span>件</span></div>':'')+'</div>').join('');
+ const cards=vals.map((value,i)=>'<div class="pilotCard'+(mentioned.has(keys[i])?' pilotRed':'')+'">'+(mentioned.has(keys[i])?'<div class="pilotCheckRibbon">ここを要チェック</div>':'')+'<div class="pilotLabel">'+labels[i]+'</div><div class="pilotValue">'+fmt(value)+' <span>件</span>'+(i===4?'<span class="pilotUnitsInline">（'+fmt(s.units)+'口）</span>':'')+'</div>'+(i===0?'<hr><div class="pilotLabel">声掛け数</div><div class="pilotValue">'+fmt(s.calls)+' <span>件</span></div>':'')+'</div>').join('');
  const arrows=ratios.map((r,i)=>{
   const a=i*302+171,b=(i+1)*302+101,mid=(a+b)/2,label=['アプローチ率','プレゼン率','クロージング率','契約率'][i],color=mentioned.has(keys[i+1])?'#b42318':'#2467db';
   const path='M '+(a-14)+' 0 C '+(a-14)+' 190 '+(b+14)+' 190 '+(b+14)+' 32 L '+(b+34)+' 32 L '+b+' 0 L '+(b-34)+' 32 L '+(b-14)+' 32 C '+(b-14)+' 148 '+(a+14)+' 148 '+(a+14)+' 0 Z';
