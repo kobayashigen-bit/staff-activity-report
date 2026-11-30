@@ -142,6 +142,17 @@ function matchPilotTypography(){
    card.querySelectorAll('.pilotValue').forEach(el=>copy(el,ref.querySelector('.metric')));
    card.querySelectorAll('.pilotValue span').forEach(el=>copy(el,ref.querySelector('.unit')));
   });
+  const contractLabel=funnel.querySelector('.pilotCard:last-child .pilotLabel');
+  if(contractLabel){
+   contractLabel.style.whiteSpace='nowrap';
+   let lo=0,hi=parseFloat(getComputedStyle(contractLabel).fontSize);
+   const available=contractLabel.clientWidth;
+   for(let i=0;i<16;i++){
+    const mid=(lo+hi)/2;contractLabel.style.setProperty('font-size',mid+'px','important');
+    if(contractLabel.scrollWidth<=available)lo=mid;else hi=mid;
+   }
+   contractLabel.style.setProperty('font-size',lo+'px','important');
+  }
   const ref=root.querySelector('.card[data-metric="approaches"]');
   const svg=funnel.querySelector('svg'),scale=svg.getBoundingClientRect().width/1500;
   if(ref&&scale>0)svg.querySelectorAll('text').forEach((text,i)=>{
