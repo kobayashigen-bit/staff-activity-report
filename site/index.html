@@ -294,6 +294,7 @@ function staffSituations(s,report){
   const lowProgress=k=>ratio(k)!==null&&ratio(k)<=.7+1e-10;
   const lowRate=(numerator,denominator,limit)=>num(numerator)&&num(denominator)&&denominator>0&&numerator/denominator<=limit+1e-10;
   const contactTotal=num(value('visits'))?value('visits')+(num(s.calls)?s.calls:0):null;
+  // Progress issues precede conversion issues; show a shared diagnosis only once.
   const checks=[
    [lowProgress('visits')&&num(s.units)&&s.units<10,'visits'],
    [lowProgress('approaches'),'approaches'],
