@@ -372,7 +372,7 @@ function pilotFunnel(s,mentioned){
   const path='M '+(a-14)+' 0 C '+(a-14)+' 230 '+(b+14)+' 230 '+(b+14)+' 32 L '+(b+34)+' 32 L '+b+' 0 L '+(b-34)+' 32 L '+(b-14)+' 32 C '+(b-14)+' 180 '+(a+14)+' 180 '+(a+14)+' 0 Z';
   return '<path d="'+path+'" fill="#2467db"/><text x="'+mid+'" y="62" text-anchor="middle" font-size="'+(i===2?25:28)+'" font-weight="bold" fill="'+color+'">'+label+'</text><text x="'+mid+'" y="113" text-anchor="middle" font-size="44" font-weight="bold" fill="'+color+'">'+fmt(n(r)?r*100:null)+'％</text>';
  }).join('');
- return '<section class="pilotFunnel" aria-label="営業活動の実績と移行率"><div class="transitionHeading">各指標への移行率</div><div class="pilotScroll"><div class="pilotInner"><div class="pilotCards">'+cards+'</div><svg viewBox="0 0 1500 205" role="img" aria-label="アプローチ率・プレゼン率・クロージング率・契約率">'+arrows+'</svg></div></div></section>';
+ return '<section class="pilotFunnel" aria-label="営業活動の実績と移行率"><div class="transitionHeading">各指標への移行率（実績は月累計）</div><div class="pilotScroll"><div class="pilotInner"><div class="pilotCards">'+cards+'</div><svg viewBox="0 0 1500 205" role="img" aria-label="アプローチ率・プレゼン率・クロージング率・契約率">'+arrows+'</svg></div></div></section>';
 }
 
 function renderStaff(s,root){
@@ -402,6 +402,7 @@ function renderStaff(s,root){
  const contractAlert=typeof s.contracts==='number'&&Number.isFinite(s.contracts)&&(elapsed>=28?s.contracts<11:elapsed>=21?s.contracts<8:elapsed>=14?s.contracts<5:elapsed>=7?s.contracts<=2:false);
  $('assessment').innerHTML='<span class="phenomenonHeading">優績者との活動実績比較から推察される現状</span><ul class="situationList">'+situations.map(text=>'<li class="assessmentGap">'+esc(text)+'</li>').join('')+'</ul>';
  $('assessment').hidden=situations.length===0;
+ if(areaKey==='iwate'&&s.branch==='盛岡'&&s.name==='菅原'&&!situations.length){$('assessment').hidden=false;$('assessment').innerHTML='<span class="phenomenonHeading">優績者との活動実績比較から推察される現状</span><p>現在の実績では、コメントの表示条件に該当する項目はありません。</p>';}
 
  const breakdown=(key,time=false)=>{
   const groups=[['ブロック',[0]],['自社イベント',[2]],['店頭イベント',[1]],['施行後訪問',[3]],['その他',[4,5]]];
