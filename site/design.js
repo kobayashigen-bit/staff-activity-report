@@ -95,6 +95,7 @@ const pilotFontOriginals=new WeakMap();
 function enlargePilotCardText(scope=document){
  const staff=[...scope.querySelectorAll('.staffReport')].filter(x=>x.querySelector('.pilotFunnel'));
  staff.forEach(root=>{
+  const assessment=root.querySelector('[data-field="assessment"]');if(assessment)assessment.hidden=false;
   const elements=[...root.querySelectorAll('.card,.card *')];
   elements.forEach(el=>{
    const old=pilotFontOriginals.get(el);
@@ -102,7 +103,7 @@ function enlargePilotCardText(scope=document){
    else pilotFontOriginals.set(el,{value:el.style.getPropertyValue('font-size'),priority:el.style.getPropertyPriority('font-size')});
   });
   const sizes=elements.map(el=>parseFloat(getComputedStyle(el).fontSize));
-  elements.forEach((el,i)=>{if(Number.isFinite(sizes[i]))el.style.setProperty('font-size',(sizes[i]+4)+'px','important');});
+  elements.forEach((el,i)=>{if(Number.isFinite(sizes[i])){const extra=el.matches('.channelRows,.channelRows *')?4:el.matches('h3,.metric,.metric *,summary')?20/3:0;el.style.setProperty('font-size',(sizes[i]+4+extra)+'px','important');}});
  });
 }
 window.addEventListener('resize',()=>enlargePilotCardText());
