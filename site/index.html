@@ -581,7 +581,7 @@ const activityLabelSizes=new WeakMap();
 function fitActivityTrendText(scope){
  const host=scope?.querySelectorAll?scope:document;
  host.querySelectorAll('.activityTrends[open]').forEach(root=>{
-  if(root.classList.contains('compactActivityTrial')&&!root.closest('.printPage')){
+  if(!root.closest('.printPage')){
    root.querySelectorAll('.cards>.card').forEach(card=>{
     const svg=card.querySelector('.twoMonthTrend>svg');if(!svg)return;
     svg.style.removeProperty('height');
@@ -626,7 +626,6 @@ window.addEventListener('resize',scheduleActivityFit);
 if(document.fonts)document.fonts.ready.then(scheduleActivityFit);
 
 function renderStaff(s,root){
- root.classList.toggle('compactActivityTrial',areaKey==='fukuoka1'&&s.branch.replace(/支店$/,'')==='古賀'&&s.name.replace(/\s/g,'')==='梶山');
  const $=field=>root.querySelector('[data-field="'+field+'"]');
  $('affiliation').textContent='';$('affiliation').hidden=true;
  $('name').textContent=(s.branch.endsWith('支店')?s.branch:s.branch+'支店')+'/'+s.name;
