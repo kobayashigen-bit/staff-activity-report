@@ -326,7 +326,7 @@ function renderPrintChoices(){
   $('printChoices').append(section);
  }updatePrintSelection();
 }
-const dailyBenchmarks={approaches:10,presentations:5,closings:3,contracts:0.6,units:0.8,combined:1.5};
+const dailyBenchmarks={approaches:8,presentations:5,closings:3,contracts:0.6,units:0.8,combined:1.5};
 function staffBenchmark(s,key){
  const daily=dailyBenchmarks[key]??(s.metrics[key]?.goal==null?null:s.metrics[key].goal/20);
  return daily==null?null:daily*s.days;
