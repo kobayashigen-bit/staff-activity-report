@@ -590,6 +590,15 @@ function fitActivityTrendText(scope){
      const natural=svg.getBoundingClientRect().width*svg.viewBox.baseVal.height/svg.viewBox.baseVal.width;
      svg.style.height=Math.min(natural,Math.max(180,window.innerHeight*.7-overhead))+'px';
     }
+    if(card.dataset.metric!=='dailyHours'){
+     svg.setAttribute('preserveAspectRatio','xMinYMid meet');
+     const heading=card.querySelector('.twoMonthTrend h4'),range=document.createRange();
+     range.setStart(heading.firstChild,0);range.setEnd(heading.firstChild,2);
+     const offset=range.getBoundingClientRect().width,scale=Math.abs(svg.getScreenCTM()?.a||1);
+     svg.setAttribute('viewBox',(64-offset/scale)+' 0 900 330');
+     svg.querySelectorAll('text[x="8"]').forEach(label=>{label.setAttribute('x','60');label.classList.add('trendMonthLabel');label.setAttribute('text-anchor','end');});
+     svg.querySelectorAll('.trendMonthLabel').forEach(label=>label.setAttribute('font-size',Math.min(18,Math.max(10,(offset/scale-4)/3))));
+    }
    });
   }
   root.querySelectorAll('.trendTotal').forEach(el=>{const scale=Math.abs(el.getScreenCTM()?.a||1);el.style.setProperty('font-size',(18+4/scale)+'px','important');});
