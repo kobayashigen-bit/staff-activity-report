@@ -306,11 +306,16 @@ function renderPrintChoices(){
   $('printChoices').append(section);
  }updatePrintSelection();
 }
+const dailyBenchmarks={approaches:10,presentations:5,closings:3,contracts:0.6,units:0.8,combined:1.5};
+function staffBenchmark(s,key){
+ const daily=dailyBenchmarks[key]??(s.metrics[key]?.goal==null?null:s.metrics[key].goal/20);
+ return daily==null?null:daily*s.days;
+}
 function selectFunnelAttention(s){
  const metrics=Object.fromEntries(Object.entries(s.metrics).map(([k,v])=>[k,{...v}]));
  const p=metrics.presentations,c=metrics.closings;
  if(p&&c&&(p.attention||c.attention)&&s.days>0&&p.value!=null&&c.value!=null&&p.goal>0&&c.goal>0){
-  const pRate=p.value/(p.goal/20*s.days),cRate=c.value/(c.goal/20*s.days);
+  const pRate=p.value/staffBenchmark(s,'presentations'),cRate=c.value/staffBenchmark(s,'closings');
   p.attention=pRate<=cRate+1e-10;c.attention=!p.attention;
  }
  return {...s,metrics};
@@ -323,14 +328,14 @@ function render(){
 }
 function staffDiagnosis(s){
  const m=s.metrics||{},num=v=>typeof v==='number'&&Number.isFinite(v),value=k=>m[k]?.value;
- const ratio=k=>num(value(k))&&s.days>0&&m[k]?.goal>0?value(k)/(m[k].goal/20*s.days):null;
+ const ratio=k=>num(value(k))&&s.days>0&&staffBenchmark(s,k)>0?value(k)/staffBenchmark(s,k):null;
  const names={atHome:'在宅件数',approaches:'アプローチ数',presentations:'プレゼン数',closings:'クロージング数',contracts:'契約数'};
  const texts={atHome:'活動量（活動時間、訪問件数）が不足している可能性あり',approaches:'お客様に投げかける最初の2、3言のトークで相手の警戒心を解くことができていない可能性がある',presentations:'アプローチにおけるトークがプレゼンに繋がるトークになっていない可能性がある',closings:'クロージングを実施していない、またはプレゼンからクロージングへの移行がスムーズに行えていない可能性がある',contracts:'テストクロージング不足から契約見込みが薄いお客様に対してクロージングをかけている可能性がある'};
  const keys=['atHome','approaches','presentations','closings','contracts'],comments=[],targets=[];
  const low=k=>ratio(k)!=null&&ratio(k)<=.5+1e-10;
  const high=(k,limit=.51)=>ratio(k)!=null&&ratio(k)>=limit-1e-10;
  const selected=keys.find((k,i)=>low(k)&&keys.slice(0,i).every(prev=>high(prev,k==='contracts'&&prev==='closings'?.50:.51)));
- if(selected){const standard=Math.round(m[selected].goal/20*s.days),actual=Math.round(value(selected)),reference=selected==='atHome'?'全国平均':'優績者';
+ if(selected){const standard=Math.round(staffBenchmark(s,selected)),actual=Math.round(value(selected)),reference=selected==='atHome'?'全国平均':'優績者';
  comments.push('同稼働日の'+reference+'と比較すると、'+names[selected]+'が'+(standard-actual)+'件（'+reference+standard+'件－'+s.name+'さんの実績'+actual+'件）少なく、'+texts[selected]);targets.push({key:selected,kind:'progress'});}
  const a=value('approaches'),p=value('presentations'),c=value('closings');
  const checks=[['closings',c,p,.5],['presentations',p,a,.2],['contracts',s.contracts,c,.2]];
@@ -466,7 +471,7 @@ function pilotFunnel(s,targets){
  const labels=['在宅件数','アプローチ数','プレゼン数','クロージング数','契約件数（口数）'];
  const ratios=[n(v('atHome'))&&n(s.calls)&&v('atHome')+s.calls>0&&n(vals[1])?vals[1]/(v('atHome')+s.calls):null,s.presentationRate,s.closingRate,n(s.contracts)&&vals[3]>0?s.contracts/vals[3]:null];
  const cards=vals.map((value,i)=>{
-  const key=keys[i],metric=s.metrics[key],standard=metric&&s.days>0?metric.goal/20*s.days:null;
+  const key=keys[i],standard=s.days>0?staffBenchmark(s,key):null;
   const progress=n(value)&&standard>0?value/standard*100:null;
   const barValue=progress==null?0:Math.max(0,Math.min(100,progress));
   const reference=key==='atHome'?'全国平均':'優績者';
@@ -608,17 +613,16 @@ function renderStaff(s,root){
  let html=box('reporting','報告日数（月累計）',valueHtml(s.reportedDays,'日')+'<p class="reportReminder">出勤日数分の日報が入力されているかご確認ください</p>');
  const daily=s.metrics.dailyHours;
  html+=box('dailyHours','募集活動時間',valueHtml(daily.value,'時間',1)+'<div class="compactMeta">当月累計：'+fmt(s.minutes==null?null:s.minutes/60,1)+'時間</div>'+breakdown('minutes',true));
- ['visits','atHome','approaches','presentations','closings','combined','contracts'].forEach(key=>{
-  const m=s.metrics[key]||{value:null,goal:null},standard=m.goal==null?null:m.goal/20*s.days,progress=m.value==null||!s.days||!(standard>0)?null:m.value/standard*100,reference=key==='atHome'?'全国平均':'優績者';
+ ['visits','atHome','approaches','presentations','closings','combined','contracts','units'].forEach(key=>{
+  const m=key==='units'?{value:s.units}:s.metrics[key]||{value:null},standard=staffBenchmark(s,key),progress=m.value==null||!s.days||!(standard>0)?null:m.value/standard*100,reference=key==='atHome'?'全国平均':'優績者',unit=key==='units'?'口':'件';
   let body=key==='visits'?'<div class="subMetricLabel">訪問件数</div>':'';
-  body+=((targetsAt(key,'count')||targetsAt(key,'progress'))?checkBadge:'')+valueHtml(m.value,'件');
+  body+=((targetsAt(key,'count')||targetsAt(key,'progress'))?checkBadge:'')+valueHtml(m.value,unit);
   const barValue=progress==null?0:Math.max(0,Math.min(100,progress));
-  body+='<div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>同稼働日の'+reference+'比</span><b>'+fmt(progress)+'％</b></div><div class="progressTrack" role="img" aria-label="同稼働日の'+reference+'比 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div><div class="progressTarget">同稼働日の'+reference+'：'+fmt(standard)+'件</div></div>';
+  body+='<div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>同稼働日の'+reference+'比</span><b>'+fmt(progress)+'％</b></div><div class="progressTrack" role="img" aria-label="同稼働日の'+reference+'比 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div><div class="progressTarget">同稼働日の'+reference+'：'+fmt(standard)+unit+'</div></div>';
   if(key==='visits'&&s.calls!==0)body+='<div class="subMetricLabel">声掛け数</div>'+valueHtml(s.calls,'件');
   if(key!=='visits')body+=breakdown(key);
-  html+=box(key,key==='visits'?(s.calls===0?'訪問件数':'訪問件数・声掛け数'):key==='contracts'?'契約件数':names[key],body);
+  html+=box(key,key==='visits'?(s.calls===0?'訪問件数':'訪問件数・声掛け数'):key==='contracts'?'契約件数':key==='units'?'口数':names[key],body);
  });
- html+=box('units','口数',valueHtml(s.units,'口')+breakdown('units'));
  const rateText=rate=>fmt(rate==null?null:rate*100)+'％';
  const stages=[['アプローチ',s.metrics.approaches.value],['プレゼン',s.metrics.presentations.value],['クロージング',s.metrics.closings.value],['契約（口数）',s.contracts]];
  const closeCount=s.metrics.closings.value;
