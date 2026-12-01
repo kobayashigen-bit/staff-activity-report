@@ -36,7 +36,7 @@
   "show_presentations": true,
   "label_closings": "クロージング数",
   "show_closings": true,
-  "label_combined": "見込み・アポ数",
+  "label_combined": "見込み・アポ・リザべ数",
   "show_combined": true,
   "label_units": "当月累計 契約口数",
   "show_units": true,
