@@ -234,7 +234,7 @@ h1{font-size:25px}
 .activityTrends .progressHeading>span{font-size:calc(16px + 5pt)!important;line-height:1.2;white-space:normal}
 .activityTrends .pilotProgress .progressHeading>span{font-size:calc(15px + 5pt)!important}
 .activityTrends .pilotCard:first-child .pilotProgress{margin-top:6px;margin-bottom:0}.activityTrends .pilotCard:first-child hr{margin:6px 0}.activityTrends .pilotCard:first-child .pilotValue{margin:4px 0}
-.activityTrends .pilotProgress .progressHeading{align-items:end}.activityTrends .progressTarget{white-space:nowrap;line-height:1.35}
+.activityTrends .pilotProgress .progressHeading{align-items:flex-start}.activityTrends .progressTarget{white-space:nowrap;line-height:1.35}
 .staffReport.activityTrends .cards>.activityCheckCard{position:relative;padding-top:62px!important;border:2px solid #b42318!important;overflow:hidden!important}
 .activityTrends .activityCheckCard>.evidenceCheck{position:absolute;top:0;left:0;right:0;display:block;margin:0;padding:8px 14px;border-radius:0;background:#b42318;color:white!important;font-size:20px!important;line-height:1.5}
 .activityTrends .trendInsideLabel text{fill:#173e7c}
@@ -247,7 +247,7 @@ h1{font-size:25px}
 .activityTrends .pilotCard:first-child>.pilotLabel:nth-last-child(2){top:251px}
 .activityTrends .pilotCard:first-child>.pilotValue:last-child{top:286px}
 }
-.activityTrends .cards .progressHeading{align-items:flex-end}
+.activityTrends .cards .progressHeading{align-items:flex-start}
 .activityTrends .cards .progressHeading>span{white-space:nowrap!important}
 
 .staffReport.activityTrends .cards>.card{border:3px solid #8199b8!important}
@@ -267,7 +267,7 @@ h1{font-size:25px}
 
 </details></template>
 </main>
-<script src="design.js?v=fit-rate-label-width"></script><script>
+<script src="design.js?v=three-source-reservations"></script><script>
 let data=null;let design={}, connection={};
 let loading=false;
 const areaKey=new URLSearchParams(location.search).get('area')||'iwate';
@@ -357,7 +357,7 @@ function staffDiagnosis(s){
   }
   const targets=first?[{key:first[1],kind:firstIndex<4?'progress':'rate'}]:[];
   if(num(combined)&&num(c)&&combined>c){
-   result.push('見込み・アポ数が'+Math.round(combined)+'件、クロージング数が'+Math.round(c)+'件であり、見込みランクを読み違えている可能性がある');
+   result.push('見込み・アポ・リザべ数が'+Math.round(combined)+'件、クロージング数が'+Math.round(c)+'件であり、見込みランクを読み違えている可能性がある');
    targets.push({key:'combined',kind:'count'},{key:'closings',kind:'count'});
   }
   return {comments:[...new Set(result)],targets};
@@ -444,7 +444,7 @@ function printSelectedStaff(){
  .printPage .pilotCard .pilotValue span{font-size:14px!important}
  .printPage .pilotCard:last-child .pilotValue{flex-wrap:wrap!important;gap:1px!important}
  .printPage .pilotProgress{margin:3mm 0!important}
- .printPage .pilotProgress .progressHeading{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:3px!important;align-items:end!important;white-space:normal!important}
+ .printPage .pilotProgress .progressHeading{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:3px!important;align-items:start!important;white-space:normal!important}
  .printPage .pilotProgress .progressHeading>span{display:block!important;font-size:14px!important;line-height:1.25!important;white-space:normal!important;min-width:0!important}
  .printPage .printPeerLine{display:block!important;white-space:nowrap!important}
  .printPage .pilotProgress .progressHeading b{font-size:17px!important;white-space:nowrap!important;line-height:1.2!important}
@@ -515,7 +515,7 @@ function addActivityTrends(s,root){
  if(!member)return null;
  if(plain)return typeof member.reportedDays==='number'?[member.reportedDays]:null;
  const field=time?'minutes':key;
- const vals=channels.map(([,indices])=>indices.reduce((sum,i)=>{const c=member.channels?.[i];const v=key==='combined'?(c?.prospects+c?.appointments):c?.[field];return typeof v==='number'&&Number.isFinite(v)?sum+v:NaN;},0)/(time?60:1));
+ const vals=channels.map(([,indices])=>indices.reduce((sum,i)=>{const c=member.channels?.[i];const v=key==='combined'?(c?.prospects+c?.appointments+c?.reservations):c?.[field];return typeof v==='number'&&Number.isFinite(v)?sum+v:NaN;},0)/(time?60:1));
  return vals.every(Number.isFinite)?vals:null;
  };
  const rows=[get(previous),get(s)],sum=a=>a.reduce((a,b)=>a+b,0),max=Math.max(1,...rows.filter(Boolean).map(sum))*1.15;
@@ -534,7 +534,7 @@ function addActivityTrends(s,root){
  return marks+'<text x="'+(x+9)+'" y="'+(y+29)+'" font-size="18">'+format(sum(vals))+unit+'</text>';
  }).join('');
  const block=document.createElement('section');block.className='twoMonthTrend';
- block.innerHTML='<h4>直近2か月の推移'+(time?'（累計時間）':'')+'</h4><p class="trendPeriod">'+esc(previousTrendMonth(data.month))+' 月全体 ／ '+esc(data.month)+' '+esc(data.reportUntil)+'まで</p><svg viewBox="0 0 900 330" role="img" aria-label="'+esc(card.querySelector('h3').textContent)+'の2か月推移"><defs>'+defs+'</defs>'+rowSvg+'<path d="M64 300H784" stroke="#b9c5d5" fill="none"/><text x="64" y="322" font-size="14">0</text><text x="424" y="322" text-anchor="middle" font-size="14">'+format(max/2)+'</text><text x="784" y="322" text-anchor="end" font-size="14">'+format(max)+' '+unit+'</text></svg>'+(plain?'':'<div class="trendLegend">'+channels.map(([label],i)=>'<span><svg viewBox="0 0 24 20" aria-hidden="true"><rect width="24" height="20" fill="url(#'+uid+i+')"/></svg>'+label+'</span>').join('')+'</div><details class="trendBreakdown"><summary>2か月のチャネル別実績</summary><table><thead><tr><th>チャネル</th><th>'+esc(previousTrendMonth(data.month))+'</th><th>'+esc(data.month)+'</th></tr></thead><tbody>'+channels.map(([label],i)=>'<tr><td>'+label+'</td>'+rows.map(v=>'<td>'+(v?format(v[i])+unit:'取得不可')+'</td>').join('')+'</tr>').join('')+'</tbody></table></details>');
+ block.innerHTML='<h4>直近2か月の推移'+(time?'（累計時間）':'')+'</h4><svg viewBox="0 0 900 330" role="img" aria-label="'+esc(card.querySelector('h3').textContent)+'の2か月推移"><defs>'+defs+'</defs>'+rowSvg+'<path d="M64 300H784" stroke="#b9c5d5" fill="none"/><text x="64" y="322" font-size="14">0</text><text x="424" y="322" text-anchor="middle" font-size="14">'+format(max/2)+'</text><text x="784" y="322" text-anchor="end" font-size="14">'+format(max)+' '+unit+'</text></svg>'+(plain?'':'<div class="trendLegend">'+channels.map(([label],i)=>'<span><svg viewBox="0 0 24 20" aria-hidden="true"><rect width="24" height="20" fill="url(#'+uid+i+')"/></svg>'+label+'</span>').join('')+'</div><details class="trendBreakdown"><summary>2か月のチャネル別実績</summary><table><thead><tr><th>チャネル</th><th>'+esc(previousTrendMonth(data.month))+'</th><th>'+esc(data.month)+'</th></tr></thead><tbody>'+channels.map(([label],i)=>'<tr><td>'+label+'</td>'+rows.map(v=>'<td>'+(v?format(v[i])+unit:'取得不可')+'</td>').join('')+'</tr>').join('')+'</tbody></table></details>');
  block.querySelectorAll('.trendBreakdown').forEach(el=>el.remove());
  card.querySelectorAll('.channelDetails').forEach(el=>el.remove());
  if(key==='visits')card.querySelector('.subMetricLabel')?.remove();
@@ -577,7 +577,7 @@ function renderStaff(s,root){
  $('affiliation').textContent='';$('affiliation').hidden=true;
  $('name').textContent=(s.branch.endsWith('支店')?s.branch:s.branch+'支店')+'/'+s.name;
 
- const names={reporting:'活動報告',dailyHours:'募集活動時間（移動、会議時間を除く）',visits:'訪問件数',approaches:'アプローチ数',presentations:'プレゼン数',closings:'クロージング数',combined:'見込み・アポ数'};
+ const names={reporting:'活動報告',dailyHours:'募集活動時間（移動、会議時間を除く）',visits:'訪問件数',approaches:'アプローチ数',presentations:'プレゼン数',closings:'クロージング数',combined:'見込み・アポ・リザべ数'};
  const diagnosis=staffDiagnosis(s),situations=diagnosis.comments,targets=diagnosis.targets;
  const targetsAt=(key,kind)=>targets.some(t=>t.key===key&&t.kind===kind);
  const checkBadge='<span class="evidenceCheck">ここを要チェック</span>';
@@ -591,7 +591,7 @@ function renderStaff(s,root){
  const breakdown=(key,time=false)=>{
   const groups=[['ブロック',[0]],['自社イベント',[2]],['店頭イベント',[1]],['施行後訪問',[3]],['その他',[4,5]]];
   return '<details class="channelDetails"><summary>詳細</summary><div class="channelRows">'+groups.map(([label,indices])=>{
-   const values=indices.map(i=>{const channel=s.channels?.[i];return key==='combined'?(typeof channel?.prospects==='number'&&typeof channel?.appointments==='number'?channel.prospects+channel.appointments:null):channel?.[key];});
+   const values=indices.map(i=>{const channel=s.channels?.[i];return key==='combined'?(typeof channel?.prospects==='number'&&typeof channel?.appointments==='number'&&typeof channel?.reservations==='number'?channel.prospects+channel.appointments+channel.reservations:null):channel?.[key];});
    const value=values.every(v=>typeof v==='number'&&Number.isFinite(v))?values.reduce((a,b)=>a+b,0):null;
    return '<div><span>'+label+'</span><b>'+fmt(value==null?null:time?value/60:value,time?1:0)+(time?'時間':key==='units'?'口':'件')+'</b></div>';
   }).join('')+'</div></details>';
