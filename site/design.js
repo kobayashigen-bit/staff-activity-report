@@ -1,6 +1,6 @@
 const reportDetailsState=new Map();
 function applyDesign(scope=document){
- const keys=['reporting','dailyHours','visits','approaches','presentations','closings','contracts','units','combined'];
+ const keys=['reporting','dailyHours','visits','atHome','approaches','presentations','closings','contracts','units','combined'];
  const n=(k,fallback)=>Number.isFinite(Number(design[k]))?Math.max(0,Math.min(100,Number(design[k]))):fallback;
  const color=(k,fallback)=>/^#[0-9a-f]{6}$/i.test(design[k]||'')?design[k]:fallback;
  const fontIncrease={labelSize:4,valueSize:2,primaryValueSize:2,reminderSize:5};
@@ -135,7 +135,7 @@ function matchPilotTypography(){
  document.querySelectorAll('.staffReport[open]').forEach(root=>{
   const funnel=root.querySelector('.pilotFunnel');if(!funnel)return;
   const copy=(target,source)=>{if(target&&source)target.style.setProperty('font-size',getComputedStyle(source).fontSize,'important');};
-  const keys=['visits','approaches','presentations','closings','contracts'];
+  const keys=['atHome','approaches','presentations','closings','contracts'];
   funnel.querySelectorAll('.pilotCard').forEach((card,i)=>{
    const ref=root.querySelector('.card[data-metric="'+keys[i]+'"]');if(!ref)return;
    card.querySelectorAll('.pilotLabel').forEach(el=>copy(el,ref.querySelector('h3')));
