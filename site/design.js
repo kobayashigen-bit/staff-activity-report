@@ -28,6 +28,7 @@ function applyDesign(scope=document){
   .card[data-metric="dailyHours"] .compactMeta{font-size:calc(10px + 5pt)}
  }
  `;
+ css+=`.summaryReport .card h3{font-size:${n('labelSize',10.75)+fontIncrease.labelSize+3}pt!important}.summaryReport .card .reportReminder{font-size:${n('reminderSize',5.75)+fontIncrease.reminderSize+3}pt!important}@media(max-width:600px){.staffReport.summaryReport .cards>.card h3{font-size:calc(12px + 7pt)!important}.staffReport.summaryReport .cards>.card .reportReminder{font-size:calc(11px + 8pt)!important}}`;
  let style=document.getElementById('editableDesign');if(!style){style=document.createElement('style');style.id='editableDesign';document.head.append(style);}style.textContent=css;
  document.getElementById('title').textContent=(data?.areaLabel?data.areaLabel+'｜':'')+(design.title||'スタッフ別活動レポート');
  document.title=document.getElementById('title').textContent;
