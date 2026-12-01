@@ -264,14 +264,15 @@ h1{font-size:25px}
 .summaryReport .periodComparison{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .summaryReport .periodResult{padding:16px;border-radius:10px;background:#f2f5f9;min-width:0}
 .summaryReport .currentPeriod{background:#eaf2ff;border:1px solid #bdd1f3}
-.summaryReport .periodCaption{font-size:20px;font-weight:700;color:#173e7c;display:flex;align-items:center;gap:10px}
-.summaryReport .periodCaption span{font-size:14px;font-weight:400;color:#62748b}
+.summaryReport .periodCaption{font-size:24px;font-weight:700;color:#173e7c;display:flex;align-items:center;gap:10px}
+.summaryReport .periodCaption span{font-size:18px;font-weight:400;color:#62748b}
 .summaryReport .periodValue{font-size:36px;font-weight:700;color:#2467db;line-height:1.4;margin-top:10px;white-space:nowrap}
 .summaryReport .periodValue small{font-size:18px;font-weight:400;margin-left:5px}
-.summaryReport .periodDetail{font-size:15px;color:#62748b}
-.summaryReport .periodTotal{border-top:1px solid #d3dfef;margin-top:12px;padding-top:10px;font-size:17px}
+.summaryReport .periodDetail{font-size:19px;color:#62748b}
+.summaryReport .periodTotal{border-top:1px solid #d3dfef;margin-top:12px;padding-top:10px;font-size:21px}
 .summaryReport .reportReminder{margin:16px 0 0;line-height:1.5}
-.summaryReport .activityExclusion{margin:0;font-size:15px}
+.summaryReport .activityExclusion{margin:0;font-size:19px}
+.summaryReport .periodTotal b{font-size:17px}
 @media(max-width:800px){.staffReport.summaryReport .cards{grid-template-columns:1fr!important}.summaryReport .periodResult{padding:12px}.summaryReport .periodValue{font-size:30px}}
 
 </style></head><body>
@@ -288,7 +289,7 @@ h1{font-size:25px}
 
 </details></template>
 </main>
-<script src="design.js?v=two-summary-cards"></script><script>
+<script src="design.js?v=summary-labels-plus3"></script><script>
 let data=null;let design={}, connection={};
 let loading=false;
 const areaKey=new URLSearchParams(location.search).get('area')||'iwate';
@@ -486,16 +487,18 @@ function printSelectedStaff(){
 
  .printPage .summaryReport .cards{display:grid!important;grid-template-columns:1fr 1fr!important;gap:3mm!important}
  .printPage .summaryReport .cards>.card{display:block!important;width:100%!important;margin:0!important;padding:3mm!important;min-height:0!important;break-inside:avoid!important}
- .printPage .summaryReport .cards>.card h3{font-size:14pt!important}
+ .printPage .summaryReport .cards>.card h3{font-size:17pt!important}
  .printPage .summaryReport .periodComparison{gap:2mm;margin-top:2mm}
  .printPage .summaryReport .periodResult{padding:2mm;border-radius:2mm}
- .printPage .summaryReport .periodCaption{font-size:12pt;gap:2mm}
- .printPage .summaryReport .periodCaption span{font-size:9pt}
+ .printPage .summaryReport .periodCaption{font-size:15pt;gap:2mm}
+ .printPage .summaryReport .periodCaption span{font-size:12pt}
  .printPage .summaryReport .periodValue{font-size:23pt;margin-top:2mm}
  .printPage .summaryReport .periodValue small{font-size:10pt}
- .printPage .summaryReport .periodDetail{font-size:9pt}
- .printPage .summaryReport .periodTotal{font-size:10pt;margin-top:2mm;padding-top:2mm}
- .printPage .summaryReport .reportReminder{font-size:10pt!important;margin-top:2mm!important}
+ .printPage .summaryReport .periodDetail{font-size:12pt}
+ .printPage .summaryReport .periodTotal{font-size:13pt;margin-top:2mm;padding-top:2mm}
+ .printPage .summaryReport .periodTotal b{font-size:10pt}
+ .printPage .summaryReport .activityExclusion{font-size:12pt!important}
+ .printPage .summaryReport .reportReminder{font-size:13pt!important;margin-top:2mm!important}
  @media screen{body{padding:8mm!important;background:#e5e7eb!important}}
  `;
  const page='<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>'+esc(document.title)+' 印刷</title><style>'+style+'\n'+printCSS+'</style></head><body>'+clones.map(clone=>'<div class="printPage"><div class="printTitle">'+esc(document.title)+' / '+esc(printPeriod(data))+'</div>'+clone.outerHTML+'</div>').join('')+'</body></html>';
