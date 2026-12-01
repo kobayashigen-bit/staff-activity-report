@@ -45,7 +45,7 @@ function applyDesign(scope=document){
    card.hidden=place==='hidden';
    if(design['label_'+key]&&!['dailyHours','visits','contracts','units'].includes(key))card.querySelector('h3').textContent=design['label_'+key];
    const heading=card.querySelector('h3');
-   if(staff.classList.contains('summaryReport'))heading.textContent=key==='dailyHours'?'募集活動時間':'報告日数';
+   if(staff.classList.contains('summaryReport'))heading.textContent=key==='dailyHours'?'募集活動時間（1活動日あたり）':key==='visits'?'訪問件数':'報告日数';
    else if(key==='dailyHours')heading.innerHTML=staff.querySelector('.pilotFunnel')?'<span class="pilotHoursTitle" style="display:flex;align-items:baseline;white-space:nowrap"><span>募集活動時間</span><span class="pilotHoursSuffix">（1活動日あたり）</span></span><span class="activityExclusion">※会議、移動時間などは除く</span>':'募集活動時間（1活動日あたり）<span class="activityExclusion">※会議、移動時間などは除く</span>';
    else if(!heading.textContent.includes('月累計'))heading.textContent+='（月累計）';
    (place==='details'?inner:container).append(card);
