@@ -486,7 +486,7 @@ function pilotFunnel(s,targets){
  }).join('');
  const arrows=ratios.map((r,i)=>{
   const a=i*302+171,b=(i+1)*302+101,mid=(a+b)/2,label=['アプローチ率','プレゼン率','クロージング率','契約率'][i],color=rateCheck(keys[i+1])?'#b42318':'#2467db';
-  const path='M '+(a-14)+' 0 C '+(a-14)+' 190 '+(b+14)+' 190 '+(b+14)+' 32 L '+(b+34)+' 32 L '+b+' 0 L '+(b-34)+' 32 L '+(b-14)+' 32 C '+(b-14)+' 148 '+(a+14)+' 148 '+(a+14)+' 0 Z';
+  const path='M '+(a-5)+' 0 H '+(a+5)+' V 126 H '+(b-5)+' V 16 H '+(b-17)+' L '+b+' 0 L '+(b+17)+' 16 H '+(b+5)+' V 136 H '+(a-5)+' Z';
   return '<g'+(rateCheck(keys[i+1])?' class="pilotArrowIssue"':'')+'><path d="'+path+'" fill="'+(rateCheck(keys[i+1])?'#eaa7a2':'#2467db')+'"/><text class="rateName" x="'+mid+'" y="'+(rateCheck(keys[i+1])?63:50)+'" text-anchor="middle" font-size="'+(i===2?22:26)+'" font-weight="bold" fill="'+color+'">'+label+'</text><text class="rateValue" x="'+mid+'" y="'+(rateCheck(keys[i+1])?104:94)+'" text-anchor="middle" font-size="44" font-weight="bold" fill="'+color+'">'+fmt(n(r)?r*100:null)+'％</text>'+(rateCheck(keys[i+1])?'<rect x="'+(mid-101)+'" y="4" width="202" height="33" rx="6" fill="#b42318"/><text class="rateCheckLabel" x="'+mid+'" y="27" text-anchor="middle" font-size="19" font-weight="700" fill="white">ここを要チェック</text>':'')+'</g>';
  }).join('');
  return '<section class="pilotFunnel" aria-label="営業活動の実績と移行率"><div class="transitionHeading">今月の活動実績（実績は累計）</div><div class="pilotScroll"><div class="pilotInner"><div class="pilotCards">'+cards+'</div><svg viewBox="0 0 1500 160" role="img" aria-label="アプローチ率・プレゼン率・クロージング率・契約率">'+arrows+'</svg></div></div></section>';
