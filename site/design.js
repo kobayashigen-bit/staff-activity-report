@@ -158,7 +158,7 @@ function matchPilotTypography(){
   if(ref&&scale>0)svg.querySelectorAll('.rateName,.rateValue').forEach((text,i)=>{
    const source=ref.querySelector(i%2?'.progressHeading b':'.progressHeading>span');
    if(source)text.style.fontSize=(parseFloat(getComputedStyle(source).fontSize)/scale)+'px';
-   if(text.classList.contains('rateName')){const width=text.getComputedTextLength();if(width>160)text.style.fontSize=(parseFloat(text.style.fontSize)*160/width)+'px';}
+   if(text.classList.contains('rateName')){const width=text.getComputedTextLength();if(width>135)text.style.fontSize=(parseFloat(text.style.fontSize)*135/width)+'px';}
   });
  });
 }
