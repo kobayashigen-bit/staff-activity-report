@@ -369,7 +369,7 @@ function prospectHistoryComment(s){
  const latest=previousTrendMonth(data.month),months=[previousTrendMonth(latest),latest];
  const members=months.map(month=>assessmentHistory.find(r=>r.month===month)?.staff.find(p=>trendStaffMatch(s,p)));
  const finite=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
- if(members.some(p=>!p||!finite(p.units)||p.units>6||!finite(p.days)||!finite(p.metrics?.combined?.value)))return null;
+ if(members.some(p=>!p||!finite(p.units)||p.units>9||!finite(p.days)||!finite(p.metrics?.combined?.value)))return null;
  const days=members.reduce((total,p)=>total+p.days,0),combined=members.reduce((total,p)=>total+p.metrics.combined.value,0);
  if(days<=0||combined/(dailyBenchmarks.combined*days)<1.2-1e-10)return null;
  return months.map((month,i)=>Number(month.slice(5))+'月：'+fmt(members[i].units)+'口').join('と')+'に対し、直近2ヶ月で見込み・アポ・リザべが'+fmt(combined)+'件となっており、見込みランクを読み違えている可能性がある';
