@@ -360,7 +360,7 @@ function staffDiagnosis(s){
  const high=(k,limit=.51)=>ratio(k)!=null&&ratio(k)>=limit-1e-10;
  const selected=keys.find((k,i)=>low(k)&&keys.slice(0,i).every(prev=>high(prev,k==='contracts'&&prev==='closings'?.50:.51)));
  if(selected){const standard=Math.round(staffBenchmark(s,selected)),actual=Math.round(value(selected)),reference=selected==='atHome'?'全国平均':'優績者';
- comments.push(selected==='atHome'?'在宅件数が同活動日の全国平均と比較すると、50％以下であり、活動量（活動時間、訪問件数）が不足している可能性あり':selected==='approaches'?approachComment():selected==='presentations'?presentationComment():selected==='closings'?closingComment():selected==='contracts'?contractComment():'同活動日の'+reference+'と比較すると、'+names[selected]+'が'+(standard-actual)+'件（'+reference+standard+'件－'+s.name+'さんの実績'+actual+'件）少なく、'+texts[selected]);targets.push({key:selected,kind:'progress'});}
+ comments.push(selected==='atHome'?'在宅件数が同活動日数の全国平均比で50％以下であり、活動量（活動時間、訪問件数）が不足している可能性あり':selected==='approaches'?approachComment():selected==='presentations'?presentationComment():selected==='closings'?closingComment():selected==='contracts'?contractComment():'同活動日の'+reference+'と比較すると、'+names[selected]+'が'+(standard-actual)+'件（'+reference+standard+'件－'+s.name+'さんの実績'+actual+'件）少なく、'+texts[selected]);targets.push({key:selected,kind:'progress'});}
  const a=value('approaches'),p=value('presentations'),c=value('closings');
  const contacts=num(value('atHome'))&&num(s.calls)?value('atHome')+s.calls:null;
  const checks=[['closings',c,p,.5],['presentations',p,a,.2],['contracts',s.contracts,c,.2],['approaches',a,contacts,.05]];
