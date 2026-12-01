@@ -224,35 +224,35 @@ h1{font-size:25px}
 @media print{.pilotProgress{font-size:8pt;margin-top:2mm}.pilotProgress b{font-size:11pt}}
 .progressHeading{flex-wrap:wrap}.pilotProgress .progressTarget{font-size:16px;text-align:left}.pilotProgress .progressHeading{font-size:15px;flex-wrap:nowrap;white-space:nowrap;gap:3px}.pilotProgress .progressHeading b{font-size:24px}.pilotProgress .progressTrack{margin-top:8px}@media print{.pilotProgress .progressHeading{font-size:8pt}.pilotProgress .progressHeading b{font-size:11pt}}
 
-.staffReport.kandaTrends .cards{grid-template-columns:minmax(0,1fr)!important}
-.staffReport.kandaTrends .cards>.card{display:block!important;width:100%!important;height:auto!important;min-height:0!important;overflow:visible!important}
-.staffReport.kandaTrends .card[data-metric="combined"]>.channelDetails{border-left:0;margin-top:12px!important;padding:8px 0!important;border-top:1px solid var(--line)}
+.staffReport.activityTrends .cards{grid-template-columns:minmax(0,1fr)!important}
+.staffReport.activityTrends .cards>.card{display:block!important;width:100%!important;height:auto!important;min-height:0!important;overflow:visible!important}
+.staffReport.activityTrends .card[data-metric="combined"]>.channelDetails{border-left:0;margin-top:12px!important;padding:8px 0!important;border-top:1px solid var(--line)}
 .twoMonthTrend{margin-top:20px;border-top:1px solid var(--line);padding-top:14px;break-inside:avoid}.twoMonthTrend h4{font-size:20px;margin:0}.trendPeriod{font-size:13px;color:var(--muted);margin:4px 0}
 .twoMonthTrend>svg{width:100%;height:auto;display:block;fill:var(--ink);font-family:Meiryo,sans-serif}.trendLegend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px}.trendLegend span{display:flex;gap:6px;align-items:center}.trendLegend svg{width:24px;height:20px}.trendBreakdown summary{font-size:16px}.trendBreakdown table{font-size:14px}
-@media print{.staffReport.kandaTrends .cards>.card{width:100%!important}.twoMonthTrend{print-color-adjust:exact;-webkit-print-color-adjust:exact}.trendBreakdown>table{display:table!important}.trendBreakdown summary{display:none}.twoMonthTrend h4{font-size:12pt}}
+@media print{.staffReport.activityTrends .cards>.card{width:100%!important}.twoMonthTrend{print-color-adjust:exact;-webkit-print-color-adjust:exact}.trendBreakdown>table{display:table!important}.trendBreakdown summary{display:none}.twoMonthTrend h4{font-size:12pt}}
 
-.kandaTrends .progressHeading>span{font-size:calc(16px + 5pt)!important;line-height:1.2;white-space:normal}
-.kandaTrends .pilotProgress .progressHeading>span{font-size:calc(15px + 5pt)!important}
-.kandaTrends .pilotCard:first-child .pilotProgress{margin-top:6px;margin-bottom:0}.kandaTrends .pilotCard:first-child hr{margin:6px 0}.kandaTrends .pilotCard:first-child .pilotValue{margin:4px 0}
-.kandaTrends .pilotProgress .progressHeading{align-items:end}.kandaTrends .progressTarget{white-space:nowrap;line-height:1.35}
-.staffReport.kandaTrends .cards>.kandaCheckCard{position:relative;padding-top:62px!important;border:2px solid #b42318!important;overflow:hidden!important}
-.kandaTrends .kandaCheckCard>.evidenceCheck{position:absolute;top:0;left:0;right:0;display:block;margin:0;padding:8px 14px;border-radius:0;background:#b42318;color:white!important;font-size:20px!important;line-height:1.5}
-.kandaTrends .trendInsideLabel text{fill:#173e7c}
+.activityTrends .progressHeading>span{font-size:calc(16px + 5pt)!important;line-height:1.2;white-space:normal}
+.activityTrends .pilotProgress .progressHeading>span{font-size:calc(15px + 5pt)!important}
+.activityTrends .pilotCard:first-child .pilotProgress{margin-top:6px;margin-bottom:0}.activityTrends .pilotCard:first-child hr{margin:6px 0}.activityTrends .pilotCard:first-child .pilotValue{margin:4px 0}
+.activityTrends .pilotProgress .progressHeading{align-items:end}.activityTrends .progressTarget{white-space:nowrap;line-height:1.35}
+.staffReport.activityTrends .cards>.activityCheckCard{position:relative;padding-top:62px!important;border:2px solid #b42318!important;overflow:hidden!important}
+.activityTrends .activityCheckCard>.evidenceCheck{position:absolute;top:0;left:0;right:0;display:block;margin:0;padding:8px 14px;border-radius:0;background:#b42318;color:white!important;font-size:20px!important;line-height:1.5}
+.activityTrends .trendInsideLabel text{fill:#173e7c}
 @media screen{
-.kandaTrends .pilotCard:first-child{position:relative;height:330px;min-height:330px}
-.kandaTrends .pilotCard:first-child>.pilotLabel{position:absolute;top:60px;left:22px;right:22px;line-height:1.1}
-.kandaTrends .pilotCard:first-child>.pilotValue{position:absolute;top:100px;left:22px;right:22px;line-height:1.15;margin:0}
-.kandaTrends .pilotCard:first-child>.pilotProgress{position:absolute;top:137px;left:22px;right:22px;margin:0}
-.kandaTrends .pilotCard:first-child>hr{display:none}
-.kandaTrends .pilotCard:first-child>.pilotLabel:nth-last-child(2){top:251px}
-.kandaTrends .pilotCard:first-child>.pilotValue:last-child{top:286px}
+.activityTrends .pilotCard:first-child{position:relative;height:330px;min-height:330px}
+.activityTrends .pilotCard:first-child>.pilotLabel{position:absolute;top:60px;left:22px;right:22px;line-height:1.1}
+.activityTrends .pilotCard:first-child>.pilotValue{position:absolute;top:100px;left:22px;right:22px;line-height:1.15;margin:0}
+.activityTrends .pilotCard:first-child>.pilotProgress{position:absolute;top:137px;left:22px;right:22px;margin:0}
+.activityTrends .pilotCard:first-child>hr{display:none}
+.activityTrends .pilotCard:first-child>.pilotLabel:nth-last-child(2){top:251px}
+.activityTrends .pilotCard:first-child>.pilotValue:last-child{top:286px}
 }
-.kandaTrends .cards .progressHeading{align-items:flex-end}
-.kandaTrends .cards .progressHeading>span{white-space:nowrap!important}
+.activityTrends .cards .progressHeading{align-items:flex-end}
+.activityTrends .cards .progressHeading>span{white-space:nowrap!important}
 
-.staffReport.kandaTrends .cards>.card{border:3px solid #8199b8!important}
-.staffReport.kandaTrends .cards>.kandaCheckCard{border:3px solid #b42318!important}
-.kandaTrends .trendCallout{fill:#173e7c}
+.staffReport.activityTrends .cards>.card{border:3px solid #8199b8!important}
+.staffReport.activityTrends .cards>.activityCheckCard{border:3px solid #b42318!important}
+.activityTrends .trendCallout{fill:#173e7c}
 </style></head><body>
 <header><h1 id="title">スタッフ別活動レポート</h1></header>
 <main><section class="filters" aria-label="表示条件">
@@ -460,8 +460,8 @@ function printSelectedStaff(){
  const page='<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>'+esc(document.title)+' 印刷</title><style>'+style+'\n'+printCSS+'</style></head><body>'+clones.map(clone=>'<div class="printPage"><div class="printTitle">'+esc(document.title)+' / '+esc(printPeriod(data))+'</div>'+clone.outerHTML+'</div>').join('')+'</body></html>';
  const modal=document.createElement('div');modal.className='printModal';modal.setAttribute('role','dialog');modal.setAttribute('aria-label','スタッフ別 A4印刷プレビュー');modal.setAttribute('aria-modal','true');
  modal.innerHTML='<div class="printToolbar"><strong>A4縦・'+members.length+'名分の印刷プレビュー</strong><span>チャネル別の内訳も印刷します（複数ページ）</span><button class="printGo">印刷する</button><button class="printClose">閉じる</button></div><iframe title="A4印刷イメージ" class="printFrame"></iframe>';
- document.body.append(modal);const frame=modal.querySelector('iframe');frame.onload=()=>{fitKandaTrendText(frame.contentDocument);fitPrintFunnel(frame.contentDocument);};frame.srcdoc=page;
- modal.querySelector('.printGo').onclick=()=>{fitKandaTrendText(frame.contentDocument);fitPrintFunnel(frame.contentDocument);frame.contentWindow.focus();frame.contentWindow.print();};
+ document.body.append(modal);const frame=modal.querySelector('iframe');frame.onload=()=>{fitActivityTrendText(frame.contentDocument);fitPrintFunnel(frame.contentDocument);};frame.srcdoc=page;
+ modal.querySelector('.printGo').onclick=()=>{fitActivityTrendText(frame.contentDocument);fitPrintFunnel(frame.contentDocument);frame.contentWindow.focus();frame.contentWindow.print();};
  const close=()=>{modal.remove();$('printSelected').focus();};
  modal.querySelector('.printClose').onclick=close;
  modal.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
@@ -481,7 +481,7 @@ function pilotFunnel(s,targets){
   const key=keys[i],metric=s.metrics[key],standard=metric&&s.days>0?metric.goal/20*s.days:null;
   const progress=n(value)&&standard>0?value/standard*100:null;
   const barValue=progress==null?0:Math.max(0,Math.min(100,progress));
-  const progressHtml=(i>=1&&i<=3)||(i===0&&isKandaTrend(s))?'<div class="pilotProgress"><div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>同稼働日の優績者比</span><b>'+fmt(progress)+'％</b></div><div class="progressTrack" role="img" aria-label="同稼働日の優績者比 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div><div class="progressTarget">同稼働日の優績者：'+fmt(standard)+'件</div></div></div>':'';
+  const progressHtml=i>=0&&i<=3?'<div class="pilotProgress"><div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>同稼働日の優績者比</span><b>'+fmt(progress)+'％</b></div><div class="progressTrack" role="img" aria-label="同稼働日の優績者比 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div><div class="progressTarget">同稼働日の優績者：'+fmt(standard)+'件</div></div></div>':'';
   return '<div class="pilotCard'+(countCheck(key)?' pilotRed':'')+'">'+(countCheck(key)?'<div class="pilotCheckRibbon">ここを要チェック</div>':'')+'<div class="pilotLabel">'+labels[i]+'</div><div class="pilotValue">'+fmt(value)+' <span>件</span>'+(i===4?'<span class="pilotUnitsInline">（'+fmt(s.units)+'口）</span>':'')+'</div>'+progressHtml+(i===0?'<hr><div class="pilotLabel">声掛け数</div><div class="pilotValue">'+fmt(s.calls)+' <span>件</span></div>':'')+'</div>';
  }).join('');
  const arrows=ratios.map((r,i)=>{
@@ -493,14 +493,19 @@ function pilotFunnel(s,targets){
 }
 
 let priorTrendReport=null;
-const isKandaTrend=s=>areaKey==='iwate'&&s.branch.replace(/支店$/,'')==='釜石'&&s.name.replace(/\s/g,'')==='神田';
+function trendStaffMatch(current,previous){
+ const norm=v=>String(v||'').normalize('NFKC').replace(/\s/g,'');
+ const branch=v=>norm(v).replace(/支店$/,'');
+ if(norm(current.name)!==norm(previous.name))return false;
+ if(branch(current.branch)===branch(previous.branch))return true;
+ return areaKey==='kinki1'&&norm(current.name)==='藤原'&&branch(current.branch)==='茨木'&&branch(previous.branch)==='高槻';
+}
 function previousTrendMonth(month){const [y,m]=month.split('-').map(Number);return (m===1?y-1:y)+'-'+String(m===1?12:m-1).padStart(2,'0');}
-function addKandaTrends(s,root){
- if(!isKandaTrend(s))return;
- root.classList.add('kandaTrends');
+function addActivityTrends(s,root){
+ root.classList.add('activityTrends');
  root.querySelectorAll('.pilotFunnel .progressHeading>span').forEach(el=>el.innerHTML='同稼働日の<br>優績者比');
- scheduleKandaFit();
- const previous=priorTrendReport?.month===previousTrendMonth(data.month)?priorTrendReport.staff.find(isKandaTrend):null;
+ scheduleActivityFit();
+ const previous=priorTrendReport?.month===previousTrendMonth(data.month)?priorTrendReport.staff.find(previous=>trendStaffMatch(s,previous)):null;
  const channels=[['ブロック',[0]],['自社イベント',[2]],['店頭イベント',[1]],['施行後訪問',[3]],['その他',[4,5]]];
  const colors=['#3976db','#28a58a','#dfab44','#8971c9','#93a1b7'];
  const patterns=['<path d="M-2 2L2-2M0 8L8 0M6 10L10 6" stroke="white" stroke-width="1.4"/>','<circle cx="3" cy="3" r="1.5" fill="white"/>','<path d="M0 3H8" stroke="#654600"/>','<path d="M0 0H8M0 0V8" stroke="white" stroke-width="1.4"/>',''];
@@ -533,17 +538,17 @@ function addKandaTrends(s,root){
  block.querySelectorAll('.trendBreakdown').forEach(el=>el.remove());
  card.querySelectorAll('.channelDetails').forEach(el=>el.remove());
  if(key==='visits')card.querySelector('.subMetricLabel')?.remove();
- const badge=card.querySelector('.evidenceCheck');if(badge){card.classList.add('kandaCheckCard');card.prepend(badge);}
+ const badge=card.querySelector('.evidenceCheck');if(badge){card.classList.add('activityCheckCard');card.prepend(badge);}
  card.append(block);
  });
 }
 
 
-function scheduleKandaFit(){requestAnimationFrame(()=>requestAnimationFrame(fitKandaTrendText));}
-const kandaLabelSizes=new WeakMap();
-function fitKandaTrendText(scope){
+function scheduleActivityFit(){requestAnimationFrame(()=>requestAnimationFrame(fitActivityTrendText));}
+const activityLabelSizes=new WeakMap();
+function fitActivityTrendText(scope){
  const host=scope?.querySelectorAll?scope:document;
- host.querySelectorAll('.kandaTrends[open]').forEach(root=>{
+ host.querySelectorAll('.activityTrends[open]').forEach(root=>{
   root.querySelectorAll('.trendInsideLabel').forEach(g=>{
    const text=g.querySelector('text'),rect=g.querySelector('rect'),available=Math.max(.1,Number(g.dataset.width)-2);
    let lo=.1,hi=36;
@@ -554,7 +559,7 @@ function fitKandaTrendText(scope){
   });
   root.querySelectorAll('.cards .card').forEach(card=>{
    const inPrint=!!card.closest('.printPage'),title=card.querySelector('h3'),percent=card.querySelector('.progressHeading b');
-   for(const [el,extra] of [[title,4],[percent,20/3]])if(el){if(!kandaLabelSizes.has(el))kandaLabelSizes.set(el,parseFloat(getComputedStyle(el).fontSize));const size=inPrint?(el===title?20:80/3):kandaLabelSizes.get(el)+extra;el.style.setProperty('font-size',size+'px','important');}
+   for(const [el,extra] of [[title,4],[percent,20/3]])if(el){if(!activityLabelSizes.has(el))activityLabelSizes.set(el,parseFloat(getComputedStyle(el).fontSize));const size=inPrint?(el===title?20:80/3):activityLabelSizes.get(el)+extra;el.style.setProperty('font-size',size+'px','important');}
   });
   root.querySelectorAll('.progressTarget').forEach(el=>{
    if(el.closest('.cards')){const caption=el.closest('.visualProgress')?.querySelector('.progressHeading>span');if(caption)el.style.setProperty('font-size',getComputedStyle(caption).fontSize,'important');return;}
@@ -563,9 +568,9 @@ function fitKandaTrendText(scope){
   });
  });
 }
-document.addEventListener('toggle',event=>{if(event.target.matches('.kandaTrends'))scheduleKandaFit();},true);
-window.addEventListener('resize',scheduleKandaFit);
-if(document.fonts)document.fonts.ready.then(scheduleKandaFit);
+document.addEventListener('toggle',event=>{if(event.target.matches('.activityTrends'))scheduleActivityFit();},true);
+window.addEventListener('resize',scheduleActivityFit);
+if(document.fonts)document.fonts.ready.then(scheduleActivityFit);
 
 function renderStaff(s,root){
  const $=field=>root.querySelector('[data-field="'+field+'"]');
@@ -619,7 +624,7 @@ function renderStaff(s,root){
  $('cards').appendChild($('cards').querySelector('[data-metric="combined"]'));
  $('cards').querySelector('[data-metric="visits"]').classList.toggle('noCalls',s.calls===0);
  root.querySelector('summary.identity').insertAdjacentHTML('afterend',pilotFunnel(s,targets));
- addKandaTrends(s,root);
+ addActivityTrends(s,root);
 
 }
 
@@ -638,7 +643,7 @@ async function refresh(){
   if(!response.ok)throw Error('実績を取得できませんでした。');
   const result=await response.json();if(!Array.isArray(result.staff))throw Error('実績データの形式を確認してください。');
   priorTrendReport=null;
-  if(areaKey==='iwate'&&result.staff.some(isKandaTrend)){
+  if(result.staff.length){
    try{const prevUrl=new URL(url.href);prevUrl.searchParams.set('month',previousTrendMonth(result.month));const prevResponse=await fetch(prevUrl.href,{cache:'no-store',signal:AbortSignal.timeout(90000)});if(!prevResponse.ok)throw Error('Previous month unavailable');const prior=await prevResponse.json();if(prior.month===previousTrendMonth(result.month)&&Array.isArray(prior.staff))priorTrendReport=prior;}catch(e){console.warn('Previous month trend unavailable',e);}
   }
   loaded(result);applyDesign();
