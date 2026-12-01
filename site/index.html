@@ -633,7 +633,7 @@ async function refresh(){
  if(loading)return;loading=true;$('status').textContent='実績を読み込んでいます…';
  try{
   const url=new URL(connection.endpoint);url.searchParams.set('format','pages');url.searchParams.set('area',areaKey);
-  if($('month').value)url.searchParams.set('month',$('month').value);
+  url.searchParams.set('month',$('month').value||'2026-11');
   const response=await fetch(url.href,{cache:'no-store',signal:AbortSignal.timeout(90000)});
   if(!response.ok)throw Error('実績を取得できませんでした。');
   const result=await response.json();if(!Array.isArray(result.staff))throw Error('実績データの形式を確認してください。');
