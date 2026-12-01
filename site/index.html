@@ -333,11 +333,12 @@ function staffDiagnosis(s){
  const texts={atHome:'活動量（活動時間、訪問件数）が不足している可能性あり',approaches:'お客様に投げかける最初の2、3言のトークで相手の警戒心を解くことができていない可能性がある',presentations:'アプローチにおけるトークがプレゼンに繋がるトークになっていない可能性がある',closings:'クロージングを実施していない、またはプレゼンからクロージングへの移行がスムーズに行えていない可能性がある',contracts:'テストクロージング不足から契約見込みが薄いお客様に対してクロージングをかけている可能性がある'};
  const keys=['atHome','approaches','presentations','closings','contracts'],comments=[],targets=[];
  const closingComment=()=> 'プレゼン数が'+Math.round(value('presentations'))+'件に対してクロージング数が'+Math.round(value('closings'))+'件となっており、'+texts.closings;
+ const contractComment=()=> 'クロージング数が'+Math.round(value('closings'))+'件に対して契約件数が'+Math.round(s.contracts)+'件となっており、テストクロージング不足などにより契約見込みが薄いお客様に対してクロージングをかけている可能性がある';
  const low=k=>ratio(k)!=null&&ratio(k)<=.5+1e-10;
  const high=(k,limit=.51)=>ratio(k)!=null&&ratio(k)>=limit-1e-10;
  const selected=keys.find((k,i)=>low(k)&&keys.slice(0,i).every(prev=>high(prev,k==='contracts'&&prev==='closings'?.50:.51)));
  if(selected){const standard=Math.round(staffBenchmark(s,selected)),actual=Math.round(value(selected)),reference=selected==='atHome'?'全国平均':'優績者';
- comments.push(selected==='closings'?closingComment():'同稼働日の'+reference+'と比較すると、'+names[selected]+'が'+(standard-actual)+'件（'+reference+standard+'件－'+s.name+'さんの実績'+actual+'件）少なく、'+texts[selected]);targets.push({key:selected,kind:'progress'});}
+ comments.push(selected==='closings'?closingComment():selected==='contracts'?contractComment():'同稼働日の'+reference+'と比較すると、'+names[selected]+'が'+(standard-actual)+'件（'+reference+standard+'件－'+s.name+'さんの実績'+actual+'件）少なく、'+texts[selected]);targets.push({key:selected,kind:'progress'});}
  const a=value('approaches'),p=value('presentations'),c=value('closings');
  const checks=[['closings',c,p,.5],['presentations',p,a,.2],['contracts',s.contracts,c,.2]];
  const rate=checks.filter(([,n,d,limit])=>num(n)&&num(d)&&d>0&&n/d<=limit+1e-10).sort((x,y)=>(x[1]/x[2]/x[3])-(y[1]/y[2]/y[3]))[0];
@@ -347,7 +348,7 @@ function staffDiagnosis(s){
    targets.push({key:rate[0],kind:'rateComment'});
    const count=v=>Math.round(v)+'件';
    const rateComments={
-    contracts:'クロージング数'+count(c)+'に対し、契約件数が'+count(s.contracts)+'となっており、テストクロージング不足により契約見込みが薄いお客様に対してクロージングをかけていることが多い可能性がある',
+    contracts:contractComment(),
     closings:closingComment(),
     presentations:'アプローチ数'+count(a)+'に対し、プレゼン数が'+count(p)+'となっており、アプローチにおけるトークがプレゼンに繋がるトークになっていない可能性がある'
    };
