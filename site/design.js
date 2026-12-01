@@ -44,7 +44,8 @@ function applyDesign(scope=document){
    card.hidden=place==='hidden';
    if(design['label_'+key]&&!['dailyHours','visits','contracts','units'].includes(key))card.querySelector('h3').textContent=design['label_'+key];
    const heading=card.querySelector('h3');
-   if(key==='dailyHours')heading.innerHTML=staff.querySelector('.pilotFunnel')?'<span class="pilotHoursTitle" style="display:flex;align-items:baseline;white-space:nowrap"><span>募集活動時間</span><span class="pilotHoursSuffix">（1活動日あたり）</span></span><span class="activityExclusion">※会議、移動時間などは除く</span>':'募集活動時間（1活動日あたり）<span class="activityExclusion">※会議、移動時間などは除く</span>';
+   if(staff.classList.contains('summaryReport'))heading.textContent=key==='dailyHours'?'募集活動時間':'報告日数';
+   else if(key==='dailyHours')heading.innerHTML=staff.querySelector('.pilotFunnel')?'<span class="pilotHoursTitle" style="display:flex;align-items:baseline;white-space:nowrap"><span>募集活動時間</span><span class="pilotHoursSuffix">（1活動日あたり）</span></span><span class="activityExclusion">※会議、移動時間などは除く</span>':'募集活動時間（1活動日あたり）<span class="activityExclusion">※会議、移動時間などは除く</span>';
    else if(!heading.textContent.includes('月累計'))heading.textContent+='（月累計）';
    (place==='details'?inner:container).append(card);
   });
@@ -94,7 +95,7 @@ window.addEventListener('resize',()=>{cancelAnimationFrame(cardHeightFrame);card
 /* Shared activity-card typography for all areas. */
 const pilotFontOriginals=new WeakMap();
 function enlargePilotCardText(scope=document){
- const staff=[...scope.querySelectorAll('.staffReport')].filter(x=>x.querySelector('.pilotFunnel'));
+ const staff=[...scope.querySelectorAll('.staffReport')].filter(x=>x.querySelector('.pilotFunnel')&&!x.classList.contains('summaryReport'));
  staff.forEach(root=>{
   const assessment=root.querySelector('[data-field="assessment"]');if(assessment)assessment.hidden=false;
   const elements=[...root.querySelectorAll('.card,.card *')].filter(el=>!el.matches('.pilotHoursTitle,.pilotHoursTitle *'));
