@@ -471,12 +471,12 @@ function pilotFunnel(s,targets){
   const barValue=progress==null?0:Math.max(0,Math.min(100,progress));
   const reference=key==='atHome'?'全国平均':'優績者';
   const progressHtml=i>=0&&i<=4?'<div class="pilotProgress"><div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>同稼働日の'+reference+'比</span><b>'+fmt(progress)+'％</b></div><div class="progressTrack" role="img" aria-label="同稼働日の'+reference+'比 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div><div class="progressTarget">同稼働日の'+reference+'：'+fmt(standard)+'件</div></div></div>':'';
-  return '<div class="pilotCard'+(countCheck(key)?' pilotRed':'')+(rateComment(key)?' rateCommentCard':'')+'">'+(countCheck(key)?'<div class="pilotCheckRibbon">ここを要チェック</div>':'')+'<div class="pilotLabel">'+labels[i]+'</div><div class="pilotValue">'+fmt(value)+' <span>件</span>'+(i===4?'<span class="pilotUnitsInline">（'+fmt(s.units)+'口）</span>':'')+'</div>'+progressHtml+(i===0&&s.calls!==0?'<hr><div class="pilotLabel">声掛け数</div><div class="pilotValue">'+fmt(s.calls)+' <span>件</span></div>':'')+'</div>';
+  return '<div class="pilotCard'+(countCheck(key)?' pilotRed':'')+(rateComment(key)?' rateCommentCard':'')+'">'+(countCheck(key)?'<div class="pilotCheckRibbon">要チェック</div>':'')+'<div class="pilotLabel">'+labels[i]+'</div><div class="pilotValue">'+fmt(value)+' <span>件</span>'+(i===4?'<span class="pilotUnitsInline">（'+fmt(s.units)+'口）</span>':'')+'</div>'+progressHtml+(i===0&&s.calls!==0?'<hr><div class="pilotLabel">声掛け数</div><div class="pilotValue">'+fmt(s.calls)+' <span>件</span></div>':'')+'</div>';
  }).join('');
  const arrows=ratios.map((r,i)=>{
   const a=i*302+171,b=(i+1)*302+101,mid=(a+b)/2,label=['アプローチ率','プレゼン率','クロージング率','契約率'][i],color=rateCheck(keys[i+1])?'#b42318':'#2467db';
   const path='M '+(a-5)+' 0 H '+(a+5)+' V 126 H '+(b-5)+' V 16 H '+(b-17)+' L '+b+' 0 L '+(b+17)+' 16 H '+(b+5)+' V 136 H '+(a-5)+' Z';
-  return '<g'+(rateCheck(keys[i+1])?' class="pilotArrowIssue"':'')+'><path d="'+path+'" fill="'+(rateCheck(keys[i+1])?'#eaa7a2':'#2467db')+'"/><text class="rateName" x="'+mid+'" y="'+(rateComment(keys[i+1])?63:50)+'" text-anchor="middle" font-size="'+(i===2?22:26)+'" font-weight="bold" fill="'+color+'">'+label+'</text><text class="rateValue" x="'+mid+'" y="'+(rateComment(keys[i+1])?104:94)+'" text-anchor="middle" font-size="44" font-weight="bold" fill="'+color+'">'+fmt(n(r)?r*100:null)+'％</text>'+(rateComment(keys[i+1])?'<rect class="rateCheckBadge" x="'+(mid-101)+'" y="4" width="202" height="33" rx="6" fill="#b42318"/><text x="'+mid+'" y="27" text-anchor="middle" font-size="19" font-weight="700" fill="white">ここを要チェック</text>':'')+'</g>';
+  return '<g'+(rateCheck(keys[i+1])?' class="pilotArrowIssue"':'')+'><path d="'+path+'" fill="'+(rateCheck(keys[i+1])?'#eaa7a2':'#2467db')+'"/><text class="rateName" x="'+mid+'" y="'+(rateComment(keys[i+1])?63:50)+'" text-anchor="middle" font-size="'+(i===2?22:26)+'" font-weight="bold" fill="'+color+'">'+label+'</text><text class="rateValue" x="'+mid+'" y="'+(rateComment(keys[i+1])?104:94)+'" text-anchor="middle" font-size="44" font-weight="bold" fill="'+color+'">'+fmt(n(r)?r*100:null)+'％</text>'+(rateComment(keys[i+1])?'<rect class="rateCheckBadge" x="'+(mid-101)+'" y="4" width="202" height="33" rx="6" fill="#b42318"/><text x="'+mid+'" y="27" text-anchor="middle" font-size="19" font-weight="700" fill="white">要チェック</text>':'')+'</g>';
  }).join('');
  return '<section class="pilotFunnel" aria-label="営業活動の実績と移行率"><div class="transitionHeading">今月の活動実績（実績は累計）</div><div class="pilotScroll"><div class="pilotInner"><div class="pilotCards">'+cards+'</div><svg viewBox="0 0 1500 160" role="img" aria-label="アプローチ率・プレゼン率・クロージング率・契約率">'+arrows+'</svg></div></div></section>';
 }
@@ -585,7 +585,7 @@ function renderStaff(s,root){
  const names={reporting:'活動報告',dailyHours:'募集活動時間（移動、会議時間を除く）',visits:'訪問件数',atHome:'在宅件数',approaches:'アプローチ数',presentations:'プレゼン数',closings:'クロージング数',combined:'見込み・アポ・リザべ数'};
  const diagnosis=staffDiagnosis(s),situations=diagnosis.comments,targets=diagnosis.targets;
  const targetsAt=(key,kind)=>targets.some(t=>t.key===key&&t.kind===kind);
- const checkBadge='<span class="evidenceCheck">ここを要チェック</span>';
+ const checkBadge='<span class="evidenceCheck">要チェック</span>';
  const elapsed=data.reportUntil?.slice(0,7)===data.month?Number(data.reportUntil.slice(8)):0;
  const unitsAlert=typeof s.units==='number'&&Number.isFinite(s.units)&&(elapsed>=28?s.units<14:elapsed>=21?s.units<10:elapsed>=14?s.units<6:elapsed>=7?s.units<=2:false);
  const contractAlert=typeof s.contracts==='number'&&Number.isFinite(s.contracts)&&(elapsed>=28?s.contracts<11:elapsed>=21?s.contracts<8:elapsed>=14?s.contracts<5:elapsed>=7?s.contracts<=2:false);
