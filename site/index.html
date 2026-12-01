@@ -290,7 +290,7 @@ h1{font-size:25px}
 
 </details></template>
 </main>
-<script src="design.js?v=three-summary-cards"></script><script>
+<script src="design.js?v=monthly-summary-headings"></script><script>
 let data=null;let design={}, connection={};
 let loading=false;
 const areaKey=new URLSearchParams(location.search).get('area')||'iwate';
@@ -688,7 +688,7 @@ function renderStaff(s,root){
   return '<div class="periodResult '+(label==='当月'?'currentPeriod':'previousPeriod')+'"><div class="periodCaption">'+Number(month.slice(5))+'月<span>'+label+'</span></div><div class="periodValue">'+fmt(actual,time?1:0)+'<small>'+(time?'時間':key==='visits'?'件':'日')+'</small></div>'+(time?'<div class="periodTotal">月累計 <b>'+fmt(total,1)+'時間</b></div>':'')+visitComparison+(member?'':'<div class="periodDetail">実績未取得</div>')+'</div>';
  };
  root.classList.add('summaryReport');
- $('cards').innerHTML='<article class="card" data-metric="reporting"><h3>報告日数</h3><p class="activityExclusion">月累計の日報入力日数</p><div class="periodComparison">'+periods.map(([m,month,label])=>periodHtml(m,month,label,'reporting')).join('')+'</div><p class="reportReminder">出勤日数分の日報が入力されているかご確認ください</p></article><article class="card" data-metric="dailyHours"><h3>募集活動時間</h3><p class="activityExclusion">※会議、移動時間などは除く</p><div class="periodComparison">'+periods.map(([m,month,label])=>periodHtml(m,month,label,'dailyHours')).join('')+'</div></article><article class="card" data-metric="visits"><h3>訪問件数</h3><p class="activityExclusion">月累計の訪問件数</p><div class="periodComparison">'+periods.map(([m,month,label])=>periodHtml(m,month,label,'visits')).join('')+'</div></article>';
+ $('cards').innerHTML='<article class="card" data-metric="reporting"><h3>報告日数（月累計）</h3><div class="periodComparison">'+periods.map(([m,month,label])=>periodHtml(m,month,label,'reporting')).join('')+'</div><p class="reportReminder">出勤日数分の日報が入力されているかご確認ください</p></article><article class="card" data-metric="dailyHours"><h3>募集活動時間</h3><p class="activityExclusion">※会議、移動時間などは除く</p><div class="periodComparison">'+periods.map(([m,month,label])=>periodHtml(m,month,label,'dailyHours')).join('')+'</div></article><article class="card" data-metric="visits"><h3>訪問件数（月累計）</h3><div class="periodComparison">'+periods.map(([m,month,label])=>periodHtml(m,month,label,'visits')).join('')+'</div></article>';
  root.querySelector('summary.identity').insertAdjacentHTML('afterend',pilotFunnel(s,targets));
 
 }
