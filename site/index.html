@@ -273,6 +273,7 @@ h1{font-size:25px}
 .summaryReport .reportReminder{margin:16px 0 0;line-height:1.5}
 .summaryReport .activityExclusion{margin:0;font-size:19px}
 .summaryReport .periodTotal b{font-size:17px}
+.summaryReport .visitComparison{font-size:16px;line-height:1.5}.summaryReport .visitComparison strong{font-size:22px;white-space:nowrap}
 @media(max-width:800px){.staffReport.summaryReport .cards{grid-template-columns:1fr!important}.summaryReport .periodResult{padding:12px}.summaryReport .periodValue{font-size:30px}}
 
 </style></head><body>
@@ -360,7 +361,7 @@ function staffDiagnosis(s){
  const high=(k,limit=.51)=>ratio(k)!=null&&ratio(k)>=limit-1e-10;
  const selected=keys.find((k,i)=>low(k)&&keys.slice(0,i).every(prev=>high(prev,k==='contracts'&&prev==='closings'?.50:.51)));
  if(selected){const standard=Math.round(staffBenchmark(s,selected)),actual=Math.round(value(selected)),reference=selected==='atHome'?'全国平均':'優績者';
- comments.push(selected==='atHome'?'在宅件数が同活動日数の全国平均比で50％以下であり、活動量（活動時間、訪問件数）が不足している可能性あり':selected==='approaches'?approachComment():selected==='presentations'?presentationComment():selected==='closings'?closingComment():selected==='contracts'?contractComment():'同活動日の'+reference+'と比較すると、'+names[selected]+'が'+(standard-actual)+'件（'+reference+standard+'件－'+s.name+'さんの実績'+actual+'件）少なく、'+texts[selected]);targets.push({key:selected,kind:'progress'});}
+ comments.push(selected==='atHome'?'在宅件数が同活動日数の全国平均比で50％以下であり、活動量（活動時間、訪問件数）が不足している可能性あり':selected==='approaches'?approachComment():selected==='presentations'?presentationComment():selected==='closings'?closingComment():selected==='contracts'?contractComment():'同活動日数の'+reference+'と比較すると、'+names[selected]+'が'+(standard-actual)+'件（'+reference+standard+'件－'+s.name+'さんの実績'+actual+'件）少なく、'+texts[selected]);targets.push({key:selected,kind:'progress'});}
  const a=value('approaches'),p=value('presentations'),c=value('closings');
  const contacts=num(value('atHome'))&&num(s.calls)?value('atHome')+s.calls:null;
  const checks=[['closings',c,p,.5],['presentations',p,a,.2],['contracts',s.contracts,c,.2],['approaches',a,contacts,.05]];
@@ -419,7 +420,7 @@ function printSelectedStaff(){
  const printHeadingSize=screenHeading?getComputedStyle(screenHeading).fontSize:'25.3333px';
  for(const clone of clones){
  clone.querySelectorAll('.pilotFunnel .transitionHeading').forEach(el=>el.style.setProperty('font-size',printHeadingSize,'important'));
- clone.querySelectorAll('.pilotFunnel .progressHeading>span').forEach(el=>el.innerHTML='<span class="printPeerLine">同活動日の</span><span class="printPeerLine">'+(el.textContent.includes('全国平均')?'全国平均比':'優績者比')+'</span>');
+ clone.querySelectorAll('.pilotFunnel .progressHeading>span').forEach(el=>el.innerHTML='<span class="printPeerLine">同活動日数の</span><span class="printPeerLine">'+(el.textContent.includes('全国平均')?'全国平均比':'優績者比')+'</span>');
  clone.querySelectorAll('.staffPrintTools').forEach(e=>e.remove());
  clone.querySelectorAll('.channelDetails').forEach(e=>e.open=true);
  }
@@ -497,6 +498,7 @@ function printSelectedStaff(){
  .printPage .summaryReport .periodDetail{font-size:12pt}
  .printPage .summaryReport .periodTotal{grid-column:1/-1;font-size:11pt;margin-top:2mm;padding-top:2mm}
  .printPage .summaryReport .periodTotal b{font-size:10pt}
+.printPage .summaryReport .visitComparison{font-size:9pt}.printPage .summaryReport .visitComparison strong{font-size:12pt}
  .printPage .summaryReport .activityExclusion{font-size:10pt!important;min-height:9mm}
  .printPage .summaryReport .reportReminder{font-size:10pt!important;margin-top:2mm!important}
  @media screen{body{padding:8mm!important;background:#e5e7eb!important}}
@@ -527,7 +529,7 @@ function pilotFunnel(s,targets){
   const progress=n(value)&&standard>0?value/standard*100:null;
   const barValue=progress==null?0:Math.max(0,Math.min(100,progress));
   const reference=key==='atHome'?'全国平均':'優績者';
-  const progressHtml=i>=0&&i<=4?'<div class="pilotProgress"><div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>同活動日の'+reference+'比</span><b>'+fmt(progress)+'％</b></div><div class="progressTrack" role="img" aria-label="同活動日の'+reference+'比 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div><div class="progressTarget">同活動日の'+reference+'：'+fmt(standard)+'件</div></div></div>':'';
+  const progressHtml=i>=0&&i<=4?'<div class="pilotProgress"><div class="visualProgress'+(progress!=null&&progress>=100?' achieved':'')+'"><div class="progressHeading"><span>同活動日数の'+reference+'比</span><b>'+fmt(progress)+'％</b></div><div class="progressTrack" role="img" aria-label="同活動日数の'+reference+'比 '+fmt(progress)+'パーセント"><span style="width:'+barValue+'%"></span></div><div class="progressTarget">同活動日数の'+reference+'：'+fmt(standard)+'件</div></div></div>':'';
   return '<div class="pilotCard'+(countCheck(key)?' pilotRed':'')+(rateComment(key)?' rateCommentCard':'')+'">'+(countCheck(key)?'<div class="pilotCheckRibbon">要チェック</div>':'')+'<div class="pilotLabel">'+labels[i]+'</div><div class="pilotValue">'+fmt(value)+' <span>件</span>'+(i===4?'<span class="pilotUnitsInline">（'+fmt(s.units)+'口）</span>':'')+'</div>'+progressHtml+(i===0&&s.calls!==0?'<hr><div class="pilotLabel">声掛け数</div><div class="pilotValue">'+fmt(s.calls)+' <span>件</span></div>':'')+'</div>';
  }).join('');
  const arrows=ratios.map((r,i)=>{
@@ -552,7 +554,7 @@ let activityTrendSequence=0;
 function addActivityTrends(s,root){
  const chartInstance=++activityTrendSequence;
  root.classList.add('activityTrends');
- root.querySelectorAll('.pilotFunnel .progressHeading>span').forEach(el=>el.innerHTML='同活動日の<br>'+ (el.textContent.includes('全国平均')?'全国平均比':'優績者比'));
+ root.querySelectorAll('.pilotFunnel .progressHeading>span').forEach(el=>el.innerHTML='同活動日数の<br>'+ (el.textContent.includes('全国平均')?'全国平均比':'優績者比'));
  scheduleActivityFit();
  const previous=priorTrendReport?.month===previousTrendMonth(data.month)?priorTrendReport.staff.find(previous=>trendStaffMatch(s,previous)):null;
  const channels=[['ブロック',[0]],['自社イベント',[2]],['店頭イベント',[1]],['施行後訪問',[3]],['その他',[4,5]]];
@@ -680,7 +682,10 @@ function renderStaff(s,root){
   const time=key==='dailyHours';
   const actual=time?member?.metrics?.dailyHours?.value:key==='visits'?member?.metrics?.visits?.value:member?.reportedDays;
   const total=member?.minutes==null?null:member.minutes/60;
-  return '<div class="periodResult '+(label==='当月'?'currentPeriod':'previousPeriod')+'"><div class="periodCaption">'+Number(month.slice(5))+'月<span>'+label+'</span></div><div class="periodValue">'+fmt(actual,time?1:0)+'<small>'+(time?'時間':key==='visits'?'件':'日')+'</small></div>'+(time?'<div class="periodTotal">月累計 <b>'+fmt(total,1)+'時間</b></div>':'')+(member?'':'<div class="periodDetail">実績未取得</div>')+'</div>';
+  const visitDaily=data.homeBenchmark?.visitPerDay,visitStandard=member&&visitDaily>0?visitDaily*member.days:null;
+  const visitRatio=actual!=null&&visitStandard>0?actual/visitStandard*100:null;
+  const visitComparison=key==='visits'?'<div class="periodTotal visitComparison">同活動日数の全国平均比 <strong>'+fmt(visitRatio)+'％</strong></div>':'';
+  return '<div class="periodResult '+(label==='当月'?'currentPeriod':'previousPeriod')+'"><div class="periodCaption">'+Number(month.slice(5))+'月<span>'+label+'</span></div><div class="periodValue">'+fmt(actual,time?1:0)+'<small>'+(time?'時間':key==='visits'?'件':'日')+'</small></div>'+(time?'<div class="periodTotal">月累計 <b>'+fmt(total,1)+'時間</b></div>':'')+visitComparison+(member?'':'<div class="periodDetail">実績未取得</div>')+'</div>';
  };
  root.classList.add('summaryReport');
  $('cards').innerHTML='<article class="card" data-metric="reporting"><h3>報告日数</h3><p class="activityExclusion">月累計の日報入力日数</p><div class="periodComparison">'+periods.map(([m,month,label])=>periodHtml(m,month,label,'reporting')).join('')+'</div><p class="reportReminder">出勤日数分の日報が入力されているかご確認ください</p></article><article class="card" data-metric="dailyHours"><h3>募集活動時間</h3><p class="activityExclusion">※会議、移動時間などは除く</p><div class="periodComparison">'+periods.map(([m,month,label])=>periodHtml(m,month,label,'dailyHours')).join('')+'</div></article><article class="card" data-metric="visits"><h3>訪問件数</h3><p class="activityExclusion">月累計の訪問件数</p><div class="periodComparison">'+periods.map(([m,month,label])=>periodHtml(m,month,label,'visits')).join('')+'</div></article>';
