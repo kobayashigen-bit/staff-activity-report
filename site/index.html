@@ -490,7 +490,9 @@ function trendStaffMatch(current,previous){
  return areaKey==='kinki1'&&norm(current.name)==='藤原'&&branch(current.branch)==='茨木'&&branch(previous.branch)==='高槻';
 }
 function previousTrendMonth(month){const [y,m]=month.split('-').map(Number);return (m===1?y-1:y)+'-'+String(m===1?12:m-1).padStart(2,'0');}
+let activityTrendSequence=0;
 function addActivityTrends(s,root){
+ const chartInstance=++activityTrendSequence;
  root.classList.add('activityTrends');
  root.querySelectorAll('.pilotFunnel .progressHeading>span').forEach(el=>el.innerHTML='同稼働日の<br>'+ (el.textContent.includes('全国平均')?'全国平均比':'優績者比'));
  scheduleActivityFit();
@@ -512,7 +514,7 @@ function addActivityTrends(s,root){
  const ticks=[...(tickSets[key]||[0,10,20,30,40,50])],largest=Math.max(0,...rows.filter(Boolean).map(sum));
  const step=ticks.at(-1)-ticks.at(-2);while(ticks.at(-1)<largest)ticks.push(ticks.at(-1)+step);
  const max=ticks.at(-1);
- const uid='trend-'+key+'-',format=v=>fmt(v,time?1:0);
+ const uid='trend-'+chartInstance+'-'+key+'-',format=v=>fmt(v,time?1:0);
  const defs=colors.map((c,i)=>'<pattern id="'+uid+i+'" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="'+c+'"/>'+patterns[i]+'</pattern>').join('');
  const rowSvg=rows.map((vals,j)=>{
  const y=30+j*140,month=Number((j?data.month:previousTrendMonth(data.month)).slice(5));
