@@ -354,7 +354,7 @@ function staffDiagnosis(s){
  const m=s.metrics||{},num=v=>typeof v==='number'&&Number.isFinite(v),value=k=>m[k]?.value;
  const ratio=k=>num(value(k))&&s.days>0&&staffBenchmark(s,k)>0?value(k)/staffBenchmark(s,k):null;
  const names={atHome:'在宅件数',approaches:'アプローチ数',presentations:'プレゼン数',closings:'クロージング数',contracts:'契約数'};
- const texts={atHome:'活動量（活動時間、訪問件数）が不足している可能性あり',approaches:'お客様に投げかける最初の2、3言のトークで相手の警戒心を解くことができていない可能性がある',presentations:'アプローチにおけるトークがプレゼンに繋がるトークになっていない可能性がある',closings:'クロージングを実施していない、またはプレゼンからクロージングへの移行がスムーズに行えていない可能性がある',contracts:'テストクロージング不足から契約見込みが薄いお客様に対してクロージングをかけている可能性がある'};
+ const texts={atHome:'活動量（活動時間、訪問件数）が不足している可能性あり',approaches:'お客様との冒頭のトーク内容に課題がある可能性がある',presentations:'アプローチにおけるトークがプレゼンに繋がるトークになっていない可能性がある',closings:'プレゼンからクロージングへのトークの流れが定着していない可能性がある',contracts:'テストクロージング不足から契約見込みが薄いお客様に対してクロージングをかけている可能性がある'};
  const keys=['atHome','approaches','presentations','closings','contracts'],comments=[],targets=[];
  const approachComment=()=> '在宅件数が'+Math.round(value('atHome'))+'件に対して、アプローチ数が'+Math.round(value('approaches'))+'件となっており、'+texts.approaches;
  const closingComment=()=> 'プレゼン数が'+Math.round(value('presentations'))+'件に対してクロージング数が'+Math.round(value('closings'))+'件となっており、'+texts.closings;
@@ -706,7 +706,7 @@ async function refresh(){
  if(loading)return;loading=true;$('status').textContent='実績を読み込んでいます…';
  try{
   const url=new URL(connection.endpoint);url.searchParams.set('format','pages');url.searchParams.set('area',areaKey);
-  url.searchParams.set('month',$('month').value||'2026-11');
+  url.searchParams.set('month',$('month').value||'2026-12');
   const response=await fetch(url.href,{cache:'no-store',signal:AbortSignal.timeout(90000)});
   if(!response.ok)throw Error('実績を取得できませんでした。');
   const result=await response.json();if(!Array.isArray(result.staff))throw Error('実績データの形式を確認してください。');
