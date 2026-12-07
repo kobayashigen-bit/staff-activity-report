@@ -311,7 +311,24 @@ const staffOpenState=new Map();
 const selectedStaff=new Set();
 const staffKey=s=>JSON.stringify([s.branch,s.name]);
 const compareText=(a,b)=>String(a||'').localeCompare(String(b||''),'ja',{numeric:true});
-function reportMembers(){return data.staff.filter(s=>!s.excludeFromReport).sort((a,b)=>compareText(a.branch,b.branch)||compareText(a.name,b.name));}
+// Explicit report exclusions requested on 2026-12-07. Source activity data is preserved.
+const reportExclusions=[
+ ['kinki1','茨木','藤原','藤原陽子'],
+ ['kinki2','京阪','齋藤','齋藤海緒'],
+ ['kinki1','尼崎','藤元','藤元良美'],
+ ['kinki1','高槻','鈴木','鈴木保亘'],
+ ['kinki1','新大阪','澤井','澤井健一'],
+ ['kinki2','京阪','樋口','樋口絢子'],
+ ['fukuoka1','福津','後藤','後藤由紀子'],
+ ['akita','能代','川尻','川尻祐子']
+];
+function excludedReportMember(s){
+ const norm=v=>String(v||'').normalize('NFKC').replace(/\s+/g,'');
+ const branch=norm(s.branch).replace(/支店$/,'');
+ const name=norm(s.name);
+ return reportExclusions.some(([area,b,shortName,fullName])=>area===areaKey&&branch===b&&(name===shortName||name===fullName));
+}
+function reportMembers(){return data.staff.filter(s=>!s.excludeFromReport&&!excludedReportMember(s)).sort((a,b)=>compareText(a.branch,b.branch)||compareText(a.name,b.name));}
 function updatePrintSelection(){
  const members=reportMembers(),selected=members.filter(s=>selectedStaff.has(staffKey(s)));
  $('selectedCount').textContent=selected.length+'名選択中';$('printSelected').disabled=!selected.length;
